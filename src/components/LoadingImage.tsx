@@ -9,8 +9,20 @@ export function LoadingImage(props: ImageProps) {
   return <ImageWithLoading key={key} {...props} />;
 }
 
-function ImageWithLoading({ onLoad, onError, alt, ...props }: ImageProps) {
+function isUnconfiguredExternalUrl(src: ImageProps["src"]): boolean {
+  if (typeof src !== "string") return false;
+  if (!src.startsWith("http://") && !src.startsWith("https://")) return false;
+  try {
+    const { hostname } = new URL(src);
+    return !hostname.endsWith(".public.blob.vercel-storage.com");
+  } catch {
+    return true;
+  }
+}
+
+function ImageWithLoading({ onLoad, onError, alt, unoptimized, ...props }: ImageProps) {
   const [loading, setLoading] = useState(true);
+  const shouldUnoptimize = unoptimized ?? isUnconfiguredExternalUrl(props.src);
   return (
     <>
       {loading && (
@@ -19,6 +31,7 @@ function ImageWithLoading({ onLoad, onError, alt, ...props }: ImageProps) {
       <Image
         {...props}
         alt={alt}
+        unoptimized={shouldUnoptimize}
         onLoad={(event) => { setLoading(false); onLoad?.(event); }}
         onError={(event) => { setLoading(false); onError?.(event); }}
       />

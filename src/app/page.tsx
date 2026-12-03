@@ -10,11 +10,13 @@ import { Testimonials } from "@/components/home/Testimonials";
 import { VideoSection } from "@/components/home/VideoSection";
 import { PartnerMarquee } from "@/components/home/PartnerMarquee";
 import { getAllProducts, getFeaturedProducts } from "@/lib/products";
+import { DEFAULT_HERO_CONFIG, getHeroConfig } from "@/lib/hero";
 
 export default async function HomePage() {
-  const [featured, catalog] = await Promise.all([
+  const [featured, catalog, heroConfig] = await Promise.all([
     getFeaturedProducts().catch(() => []),
     getAllProducts().catch(() => []),
+    getHeroConfig().catch(() => DEFAULT_HERO_CONFIG),
   ]);
   const featuredIds = new Set(featured.map((product) => product.id));
   const additions = catalog
@@ -28,7 +30,7 @@ export default async function HomePage() {
       <Nav />
       <CartDrawer />
       <main data-gentle-motion>
-        <Hero />
+        <Hero config={heroConfig} />
         <ShopByCategory products={catalog} />
         <FeaturedProducts products={bestsellers} />
         <BrandStory />
