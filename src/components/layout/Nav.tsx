@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingBag, Search, UserRound, Menu, X, ChevronDown, ArrowUpRight } from "lucide-react";
+import { ShoppingBag, Search, Menu, X, ChevronDown, ArrowUpRight } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { cn } from "@/lib/utils";
 import { STOREFRONT_CATEGORIES, collectionHref } from "@/lib/storefrontCategories";
@@ -25,7 +25,7 @@ export function Nav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [utilityOpen, setUtilityOpen] = useState<"search" | "account" | null>(null);
+  const [utilityOpen, setUtilityOpen] = useState<"search" | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const utilityTriggerRef = useRef<HTMLButtonElement | null>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -101,7 +101,7 @@ export function Nav() {
           {links.map((link) => <Link key={link.href} href={link.href} onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} onClick={closeMenus} aria-current={pathname === link.href ? "page" : undefined} className={navLinkClass}>{link.label}</Link>)}
         </div>
         <div className="flex items-center gap-0 sm:gap-2">
-          {(["search", "account"] as const).map((utility) => <button key={utility} type="button" className="flex h-10 w-10 items-center justify-center rounded-full text-[#4a2818] hover:bg-[#f3ece3] focus-visible:outline-2 focus-visible:outline-[#9b6a3c]" aria-label={utility === "search" ? "Search products" : "Account"} aria-expanded={utilityOpen === utility} aria-controls={`navigation-${utility}`} onClick={(event) => { utilityTriggerRef.current = event.currentTarget; setUtilityOpen((value) => value === utility ? null : utility); setActiveMenu(null); setMobileOpen(false); }}>{utility === "search" ? <Search size={20} /> : <UserRound size={20} />}</button>)}
+          <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full text-[#4a2818] hover:bg-[#f3ece3] focus-visible:outline-2 focus-visible:outline-[#9b6a3c]" aria-label="Search products" aria-expanded={utilityOpen === "search"} aria-controls="navigation-search" onClick={(event) => { utilityTriggerRef.current = event.currentTarget; setUtilityOpen((value) => value === "search" ? null : "search"); setActiveMenu(null); setMobileOpen(false); }}><Search size={20} /></button>
           <button onClick={() => { closeMenus(); openCart(); }} className="relative p-2 text-[#4a2818] hover:text-[#9b6a3c] focus-visible:outline-2 focus-visible:outline-[#9b6a3c]" aria-label="Open cart">
             <ShoppingBag size={20} />
             {mounted && count > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#C9953C] text-[9px] font-semibold text-[#1A0E08]">{count}</span>}
@@ -119,12 +119,6 @@ export function Nav() {
           <button type="button" aria-label="Close search" className="p-2" onClick={() => { setUtilityOpen(null); utilityTriggerRef.current?.focus(); }}><X size={20} /></button>
         </div>
       </form>}
-      {utilityOpen === "account" && <div id="navigation-account" className="absolute right-4 top-full w-60 border border-[#20110c]/10 bg-white p-5 text-sm text-[#4a2818] shadow-xl sm:right-6">
-        <p className="font-serif text-lg">Welcome to BLB</p>
-        <p className="mt-2 text-xs leading-relaxed text-[#765f4f]">You are shopping as a guest.</p>
-        <Link href="/checkout" onClick={closeMenus} className="mt-4 block py-2 underline underline-offset-4">Go to checkout</Link>
-        <Link href="/contact" onClick={closeMenus} className="block py-2 underline underline-offset-4">Help with an order</Link>
-      </div>}
       {mobileOpen && (
         <div id="mobile-navigation" className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-[#20110c]/10 bg-white px-6 py-4 lg:hidden">
           {menuGroups.map((group) => <div key={group.id}>
