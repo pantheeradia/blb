@@ -7,6 +7,7 @@ export function PartnerMarquee() {
   // Duplicate the partner list to create a seamless loop
   const marqueePartners = [...partners, ...partners];
 
+  
   return (
     <section className="bg-white py-16 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 mb-10">
