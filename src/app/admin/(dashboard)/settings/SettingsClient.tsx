@@ -41,7 +41,10 @@ const DEFAULT_VALUES: Record<string, string> = {
 export function SettingsClient({ rows }: { rows: Setting[] }) {
   const router = useRouter();
   const [values, setValues] = useState<Record<string, string>>(() => {
-    const base = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    const editableSet = new Set(EDITABLE_KEYS);
+    const base = Object.fromEntries(
+      rows.filter((r) => editableSet.has(r.key)).map((r) => [r.key, r.value])
+    );
     // Ensure the tax-rate keys always have a value to edit, even if the row
     // hasn't been created in the DB yet. Saving will upsert them.
     for (const [key, def] of Object.entries(DEFAULT_VALUES)) {
