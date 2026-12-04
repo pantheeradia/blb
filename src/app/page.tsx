@@ -2,7 +2,7 @@ import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { Hero } from "@/components/home/Hero";
-import { ShopByCategory } from "@/components/home/ShopByCategory";
+import ShopByCategory from "@/components/home/ShopByCategory";
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { BrandStory } from "@/components/home/BrandStory";
 import { VideoQuote } from "@/components/home/VideoQuote";

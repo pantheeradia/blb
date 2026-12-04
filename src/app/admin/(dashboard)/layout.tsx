@@ -23,6 +23,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/admin/customers", label: "Customers" },
     { href: "/admin/coupons", label: "Coupons" },
     { href: "/admin/hero", label: "Home Hero" },
+    { href: "/admin/category-images", label: "Category Images" },
     { href: "/admin/settings", label: "Settings" },
   ];
 
