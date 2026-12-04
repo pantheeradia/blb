@@ -4,10 +4,17 @@ import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { UtmTracker } from "@/components/UtmTracker";
 import "./globals.css";
 
-const geist = localFont({
-  src: "../../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2",
-  variable: "--font-geist",
-  weight: "100 900",
+const arimaMadurai = localFont({
+  src: "../../public/fonts/arima-madurai-latin.woff2",
+  weight: "400",
+  variable: "--font-arima-madurai",
+  display: "swap",
+});
+
+const playfairDisplay = localFont({
+  src: "../../public/fonts/playfair-display-latin.woff2",
+  weight: "400 900",
+  variable: "--font-playfair-display",
   display: "swap",
 });
 
@@ -24,11 +31,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" className={`${arimaMadurai.variable} ${playfairDisplay.variable}`}>
       <head>
         <link rel="preload" as="image" href="/images/HB_03.webp" />
       </head>
-      <body className={`${geist.variable} antialiased`}>
+      <body className="antialiased">
         <UtmTracker />
         {children}
         <WhatsAppButton />

@@ -37,7 +37,11 @@ export function FeaturedProducts({ products }: Props) {
   }));
 
   return (
-    <section id="bestsellers" aria-labelledby="bestsellers-heading" className="scroll-mt-20 overflow-hidden border-y border-[#e5dacb] bg-white py-12 sm:py-16">
+    <section
+      id="bestsellers"
+      aria-labelledby="bestsellers-heading"
+      className="relative scroll-mt-24 overflow-hidden border-y border-[#e5dacb] bg-white py-12 sm:py-16"
+    >
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         <header className="mb-2 flex flex-wrap items-end justify-between gap-5">
           <div>

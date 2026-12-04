@@ -9,14 +9,11 @@ export function PartnerMarquee() {
 
   
   return (
-    <section className="bg-white py-16 overflow-hidden">
+    <section className="relative bg-white py-16 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 mb-10">
         <div className="reveal-on-scroll text-center">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#79502c] mb-2">
+          <h2 className="font-serif text-3xl tracking-[-0.025em] text-espresso md:text-5xl">
             Our Partners
-          </p>
-          <h2 className="font-serif text-2xl md:text-4xl text-espresso">
-            Trusted by businesses that serve better.
           </h2>
         </div>
       </div>
@@ -32,9 +29,9 @@ export function PartnerMarquee() {
             {marqueePartners.map((partner, index) => (
               <div
                 key={`${partner.name}-${index}`}
-                className="flex-shrink-0 mx-8 md:mx-12"
+                className="mx-8 shrink-0 md:mx-12"
               >
-                <div className="relative w-32 h-16 md:w-48 md:h-24 flex items-center justify-center">
+                <div className="relative flex h-16 w-32 items-center justify-center md:h-24 md:w-48">
                   {partner.website ? (
                     <a
                       href={partner.website}

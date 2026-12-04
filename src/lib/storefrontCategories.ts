@@ -11,7 +11,6 @@ export const STOREFRONT_CATEGORIES: StorefrontCategory[] = [
   { slug: "whole-bean", name: "Whole beans", icon: "beans", image: "/images/front-page-whole-bean.png" },
   { slug: "ground-coffee", name: "Roasted & Ground Coffee", icon: "coffee", image: "/images/front-page-ground-coffee.png" },
   { slug: "filter-coffee-decoction", name: "Liquid Coffee Concentrate", icon: "concentrate", image: "/images/coffee-concentrate-category.jpeg" },
-  { slug: "hoyya-tea", name: "HOYYA Tea", icon: "tea", image: "/images/front-page-hoyya-tea.png" },
   { slug: "hoyya-green-tea", name: "HOYYA Green Tea", icon: "tea" },
   { slug: "hoyya-black-tea", name: "HOYYA Black Tea", icon: "tea" },
   { slug: "hoyya-milk-tea", name: "HOYYA Milk Tea", icon: "tea" },

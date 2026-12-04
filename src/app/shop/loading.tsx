@@ -2,7 +2,7 @@ export default function ShopLoading() {
   return (
     <main className="min-h-screen bg-white" aria-label="Loading shop" aria-busy="true">
       <p role="status" className="sr-only">Loading products...</p>
-      <div className="h-20 bg-[#f8f2e9]" />
+      <div className="h-24 bg-[#f8f2e9]" />
       <div className="mx-auto max-w-[1440px] animate-pulse px-6 py-14">
         <div className="mb-12 h-52 bg-[#e4d5c5]" />
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">

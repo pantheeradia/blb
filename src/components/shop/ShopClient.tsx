@@ -132,7 +132,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
   const categories = useMemo(() => [
     { label: "All products", value: "all" },
     ...STOREFRONT_CATEGORIES.map((category) => ({ label: category.name, value: category.slug })),
-    ...CATEGORIES.filter((category) => !STOREFRONT_CATEGORIES.some((item) => item.slug === category.slug)).map((category) => ({ label: category.name, value: category.slug })),
+    ...CATEGORIES.filter((category) => category.slug !== "hoyya-tea" && !STOREFRONT_CATEGORIES.some((item) => item.slug === category.slug)).map((category) => ({ label: category.name, value: category.slug })),
   ], []);
 
   const initialActive =
@@ -266,7 +266,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
   };
 
   return (
-    <section id="catalog" className="scroll-mt-20 bg-white">
+    <section id="catalog" className="scroll-mt-24 bg-white">
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
         <header className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-10">
           <div>
@@ -325,7 +325,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
               type="button"
               onClick={() => scrollCategories(-1)}
               aria-label="Scroll categories left"
-              className="mt-8 grid size-10 shrink-0 place-items-center rounded-full border border-[#dfcfbb] bg-white/95 text-[#4a2818] shadow-sm transition-colors hover:bg-[#f3ece3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f5e3b]"
+              className="mt-14 grid size-10 shrink-0 place-items-center rounded-full border border-[#dfcfbb] bg-white/95 text-[#4a2818] shadow-sm transition-colors hover:bg-[#f3ece3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f5e3b]"
             >
               <ChevronLeft size={18} aria-hidden="true" />
             </button>
@@ -336,11 +336,11 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
                 const image = visual.comingSoon ? undefined : products.find((product) => product.category === category.value && product.images.some(Boolean))?.images.find(Boolean);
                 return (
                   <button key={category.value} type="button" onClick={() => chooseCategory(category.value)} aria-pressed={selected}
-                    className={cn("group flex w-24 shrink-0 snap-start flex-col items-center gap-3 rounded-lg text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8f5e3b]", selected ? "text-[#4a2818]" : "text-[#705b4c]")}>
-                    <span className={cn("relative h-20 w-20 overflow-hidden rounded-full border border-[#dfcfbb] bg-[#eee3d2] transition-shadow", selected ? "ring-2 ring-[#8f5e3b] ring-offset-4 ring-offset-[#f3ece3]" : "group-hover:ring-1 group-hover:ring-[#b99b7d]")}>
-                      <CategoryVisual category={visual} image={image} sizes="80px" />
+                    className={cn("group flex w-36 shrink-0 snap-start flex-col items-center gap-4 rounded-lg text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8f5e3b]", selected ? "text-[#4a2818]" : "text-[#705b4c]")}>
+                    <span className={cn("relative h-32 w-32 overflow-hidden rounded-full border border-[#dfcfbb] bg-[#eee3d2] transition-shadow", selected ? "ring-2 ring-[#8f5e3b] ring-offset-4 ring-offset-[#f3ece3]" : "group-hover:ring-1 group-hover:ring-[#b99b7d]")}>
+                      <CategoryVisual category={visual} image={image} sizes="128px" />
                     </span>
-                    <span className={cn("min-h-10 text-xs leading-5", selected ? "font-semibold" : "font-medium")}>{category.label}</span>
+                    <span className={cn("min-h-10 text-[13px] leading-5", selected ? "font-semibold" : "font-medium")}>{category.label}</span>
                   </button>
                 );
               })}
@@ -349,7 +349,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
               type="button"
               onClick={() => scrollCategories(1)}
               aria-label="Scroll categories right"
-              className="mt-8 grid size-10 shrink-0 place-items-center rounded-full border border-[#dfcfbb] bg-white/95 text-[#4a2818] shadow-sm transition-colors hover:bg-[#f3ece3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f5e3b]"
+              className="mt-14 grid size-10 shrink-0 place-items-center rounded-full border border-[#dfcfbb] bg-white/95 text-[#4a2818] shadow-sm transition-colors hover:bg-[#f3ece3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f5e3b]"
             >
               <ChevronRight size={18} aria-hidden="true" />
             </button>
