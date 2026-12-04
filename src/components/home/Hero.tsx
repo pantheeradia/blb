@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { LoadingImage as Image } from "@/components/LoadingImage";
-import { ArrowUpRight, LoaderCircle, Pause, Play } from "lucide-react";
+import { LoaderCircle, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   DEFAULT_HERO_CONFIG,
@@ -58,7 +57,10 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
       aria-roledescription="carousel"
       className="relative overflow-hidden bg-[#0F0705] pt-20"
     >
-      <div className="relative">
+      <h1 className="sr-only">
+        Bean Leaf Brew — Specialty Coffee Roasted in Whitefield, Bengaluru
+      </h1>
+      <div className="relative min-h-[480px] sm:min-h-[500px] md:h-[66dvh] md:min-h-[480px] md:max-h-[680px]">
         <div className="absolute inset-0">
           <div
             className="absolute inset-0 flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
@@ -121,46 +123,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
               );
             })}
           </div>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#20110c]/95 via-[#20110c]/55 to-[#20110c]/10" />
-          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#20110c]/60 to-transparent" />
-        </div>
-
-        {/* Content overlay */}
-        <div className="relative z-10 flex min-h-[480px] items-center sm:min-h-[500px] md:h-[66dvh] md:min-h-[480px] md:max-h-[680px]">
-          <div className="mx-auto w-full max-w-7xl px-6 pb-20 pt-10 sm:px-8 md:py-16">
-            <div className="max-w-lg">
-              <div className="mb-4 flex items-center gap-3">
-                <span className="h-px w-8 bg-[#d7a35f]" />
-                <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d7a35f]">
-                  Roasted in Whitefield, Bengaluru
-                </p>
-              </div>
-
-              <h1 className="max-w-[13ch] font-serif text-[clamp(2.6rem,4.5vw,4.5rem)] leading-[1.02] tracking-[-0.035em] text-[#fffaf2] text-balance">
-                Your morning coffee, roasted in Whitefield.
-              </h1>
-
-              <p className="mt-4 max-w-md text-base leading-7 text-[#fffaf2]/95">
-                Shop whole beans and ground coffee from Karnataka estates, or pick an instant blend for a quicker cup.
-              </p>
-
-              <div className="mt-5 flex flex-wrap items-center gap-4">
-                <Link
-                  href="/shop"
-                  className="group inline-flex min-h-12 items-center gap-3 bg-[#d7a35f] px-6 text-sm font-semibold tracking-wide text-[#20110c] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#e2b979] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d7a35f] active:translate-y-0"
-                >
-                  Shop coffee
-                  <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-                <Link
-                  href="#collections"
-                  className="px-2 py-3 text-sm font-semibold tracking-wide text-[#fffaf2] underline decoration-[#d7a35f] underline-offset-8 transition-colors hover:text-[#d7a35f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d7a35f]"
-                >
-                  Browse by category
-                </Link>
-              </div>
-            </div>
-          </div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#20110c]/50 to-transparent" />
         </div>
 
         {slideCount > 1 && (
