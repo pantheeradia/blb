@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CategoryVisual } from "./CategoryVisual";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDownUp, ChevronDown, ChevronLeft, ChevronRight, LoaderCircle, Search, X } from "lucide-react";
@@ -127,6 +127,7 @@ const normalizeFilter = (value: string) => value.toLowerCase().replace(/[-_]/g, 
 function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory: string | null; urlQuery: string }) {
   const router = useRouter();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const categoryRailRef = useRef<HTMLDivElement>(null);
 
   const categories = useMemo(() => [
     { label: "All products", value: "all" },
@@ -235,6 +236,16 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
     router.replace(value === "all" ? "/shop#catalog" : `/shop?category=${encodeURIComponent(value)}#catalog`, { scroll: false });
   };
 
+  const scrollCategories = (direction: -1 | 1) => {
+    const categoryRail = categoryRailRef.current;
+    if (!categoryRail) return;
+
+    categoryRail.scrollBy({
+      left: direction * categoryRail.clientWidth * 0.75,
+      behavior: "smooth",
+    });
+  };
+
   const changePage = (nextPage: number) => {
     setPage(nextPage);
     window.requestAnimationFrame(() => {
@@ -309,21 +320,39 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
         </header>
 
         <nav aria-label="Product collections" className="mt-7 border-b border-[#d2c0ac] pb-5 sm:mt-8">
-          <div className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-2 py-3 sm:gap-6">
-            {categories.map((category) => {
-              const selected = effectiveCategory === category.value;
-              const visual = STOREFRONT_CATEGORIES.find((item) => item.slug === category.value) ?? { slug: category.value, name: category.label, icon: "coffee" as const, comingSoon: false, image: category.value === "all" ? "/images/Roasted-Beans.avif" : undefined };
-              const image = visual.comingSoon ? undefined : products.find((product) => product.category === category.value && product.images.some(Boolean))?.images.find(Boolean);
-              return (
-                <button key={category.value} type="button" onClick={() => chooseCategory(category.value)} aria-pressed={selected}
-                  className={cn("group flex w-24 shrink-0 snap-start flex-col items-center gap-3 rounded-lg text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8f5e3b]", selected ? "text-[#4a2818]" : "text-[#705b4c]")}>
-                  <span className={cn("relative h-20 w-20 overflow-hidden rounded-full border border-[#dfcfbb] bg-[#eee3d2] transition-shadow", selected ? "ring-2 ring-[#8f5e3b] ring-offset-4 ring-offset-[#f3ece3]" : "group-hover:ring-1 group-hover:ring-[#b99b7d]")}>
-                    <CategoryVisual category={visual} image={image} sizes="80px" />
-                  </span>
-                  <span className={cn("min-h-10 text-xs leading-5", selected ? "font-semibold" : "font-medium")}>{category.label}</span>
-                </button>
-              );
-            })}
+          <div className="flex items-start gap-1">
+            <button
+              type="button"
+              onClick={() => scrollCategories(-1)}
+              aria-label="Scroll categories left"
+              className="mt-8 grid size-10 shrink-0 place-items-center rounded-full border border-[#dfcfbb] bg-white/95 text-[#4a2818] shadow-sm transition-colors hover:bg-[#f3ece3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f5e3b]"
+            >
+              <ChevronLeft size={18} aria-hidden="true" />
+            </button>
+            <div ref={categoryRailRef} className="scrollbar-hide flex min-w-0 flex-1 snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-2 py-3 sm:gap-6">
+              {categories.map((category) => {
+                const selected = effectiveCategory === category.value;
+                const visual = STOREFRONT_CATEGORIES.find((item) => item.slug === category.value) ?? { slug: category.value, name: category.label, icon: "coffee" as const, comingSoon: false, image: category.value === "all" ? "/images/Roasted-Beans.avif" : undefined };
+                const image = visual.comingSoon ? undefined : products.find((product) => product.category === category.value && product.images.some(Boolean))?.images.find(Boolean);
+                return (
+                  <button key={category.value} type="button" onClick={() => chooseCategory(category.value)} aria-pressed={selected}
+                    className={cn("group flex w-24 shrink-0 snap-start flex-col items-center gap-3 rounded-lg text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8f5e3b]", selected ? "text-[#4a2818]" : "text-[#705b4c]")}>
+                    <span className={cn("relative h-20 w-20 overflow-hidden rounded-full border border-[#dfcfbb] bg-[#eee3d2] transition-shadow", selected ? "ring-2 ring-[#8f5e3b] ring-offset-4 ring-offset-[#f3ece3]" : "group-hover:ring-1 group-hover:ring-[#b99b7d]")}>
+                      <CategoryVisual category={visual} image={image} sizes="80px" />
+                    </span>
+                    <span className={cn("min-h-10 text-xs leading-5", selected ? "font-semibold" : "font-medium")}>{category.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => scrollCategories(1)}
+              aria-label="Scroll categories right"
+              className="mt-8 grid size-10 shrink-0 place-items-center rounded-full border border-[#dfcfbb] bg-white/95 text-[#4a2818] shadow-sm transition-colors hover:bg-[#f3ece3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f5e3b]"
+            >
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
           </div>
         </nav>
 

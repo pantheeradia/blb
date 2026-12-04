@@ -42,7 +42,7 @@ export const CATEGORIES: Category[] = [
   },
   {
     slug: "filter-coffee-decoction",
-    name: "Coffee Concentrate",
+    name: "Liquid Coffee Concentrate",
     showWeight: true,
     showRoast: true,
     showBlend: true,
@@ -59,6 +59,9 @@ export const CATEGORIES: Category[] = [
   { slug: "hoyya-tea", name: "HOYYA Tea", showWeight: true, showRoast: false, showBlend: false, showNotes: true },
   { slug: "hoyya-protein", name: "HOYYA Protein", showWeight: true, showRoast: false, showBlend: false, showNotes: true },
   { slug: "hoyya-matcha", name: "HOYYA Matcha", showWeight: true, showRoast: false, showBlend: false, showNotes: true },
+  { slug: "hoyya-green-tea", name: "HOYYA Green Tea", showWeight: true, showRoast: false, showBlend: false, showNotes: true },
+  { slug: "hoyya-black-tea", name: "HOYYA Black Tea", showWeight: true, showRoast: false, showBlend: false, showNotes: true },
+  { slug: "hoyya-milk-tea", name: "HOYYA Milk Tea", showWeight: true, showRoast: false, showBlend: false, showNotes: true },
   { slug: "gifting", name: "Gifting", showWeight: false, showRoast: false, showBlend: false, showNotes: false },
 ];
 

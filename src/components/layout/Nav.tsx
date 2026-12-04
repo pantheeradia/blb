@@ -4,38 +4,82 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingBag, Search, Menu, X, ChevronDown, ArrowUpRight } from "lucide-react";
+import { ShoppingBag, Search, Menu, X } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { cn } from "@/lib/utils";
 import { STOREFRONT_CATEGORIES, collectionHref } from "@/lib/storefrontCategories";
 import { CategoryVisual } from "@/components/shop/CategoryVisual";
+import type { StorefrontCategory } from "@/lib/storefrontCategories";
 
 const links = [
-  { label: "About Us", href: "/about" },
+  { label: "Our Story", href: "/about" },
 ];
-const shopLinks = STOREFRONT_CATEGORIES.map((category) => ({ ...category, label: category.name, href: collectionHref(category.slug) }));
-const menuGroups = [
-  { id: "shop", label: "Shop", items: shopLinks },
-  { id: "coffee", label: "Roasted Coffee", items: shopLinks.filter((item) => ["whole-bean", "ground-coffee"].includes(item.slug)) },
-  { id: "hoyya", label: "HOYYA Premix", items: shopLinks.filter((item) => item.slug.startsWith("hoyya-")) },
-];
-const navLinkClass = "relative py-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[#4a2818] transition-colors hover:text-[#9b6a3c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b6a3c]";
+
+const navLinkClass = "relative py-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#4a2818] transition-colors hover:text-[#9b6a3c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b6a3c]";
 
 export function Nav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [utilityOpen, setUtilityOpen] = useState<"search" | null>(null);
+  const [categoryImages, setCategoryImages] = useState<Record<string, string>>({});
   const searchRef = useRef<HTMLInputElement>(null);
   const utilityTriggerRef = useRef<HTMLButtonElement | null>(null);
   const navRef = useRef<HTMLElement>(null);
-  const shopButtonRef = useRef<HTMLButtonElement>(null);
+  const shopButtonRef = useRef<HTMLButtonElement | null>(null);
   const mounted = useSyncExternalStore(() => () => undefined, () => true, () => false);
   const { itemCount, openCart } = useCartStore();
   const pathname = usePathname();
   const router = useRouter();
   const count = itemCount();
   const closeMenus = () => { setActiveMenu(null); setMobileOpen(false); setUtilityOpen(null); };
+
+  // Fetch per-category image overrides so nav dropdowns reflect admin-set images.
+  useEffect(() => {
+    fetch("/api/category-images")
+      .then((res) => (res.ok ? res.json() : {}))
+      .then((data) => setCategoryImages(data ?? {}))
+      .catch(() => { /* static defaults still apply */ });
+  }, []);
+
+  const shopLinks: Array<StorefrontCategory & { label: string; href: string }> = STOREFRONT_CATEGORIES.map((category) => ({
+    ...category,
+    image: categoryImages[category.slug] ?? category.image,
+    label: category.name,
+    href: collectionHref(category.slug),
+  }));
+
+  const menuGroups = [
+    { id: "shop", label: "Shop", items: shopLinks },
+    { id: "coffee", label: "Roasted Coffee", items: shopLinks.filter((item) => ["whole-bean", "ground-coffee", "filter-coffee-decoction"].includes(item.slug)) },
+    { id: "hoyya", label: "HOYYA Premix", items: shopLinks.filter((item) => item.slug.startsWith("hoyya-")) },
+  ];
+
+  // Scroll to the top of the page quickly (~1 second), regardless of how far
+  // the user has scrolled, then navigate home.
+  const scrollToHome = (event: React.MouseEvent) => {
+    event.preventDefault();
+    closeMenus();
+
+    const start = window.pageYOffset || document.documentElement.scrollTop;
+    const startTime = performance.now();
+    const duration = 1000;
+
+    const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t);
+
+    const scroll = (time: number) => {
+      const elapsed = time - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      window.scrollTo(0, start * (1 - easeInOutQuad(progress)));
+      if (progress < 1) {
+        requestAnimationFrame(scroll);
+      } else {
+        router.push("/");
+      }
+    };
+
+    requestAnimationFrame(scroll);
+  };
 
   useEffect(() => {
     if (utilityOpen === "search") searchRef.current?.focus();
@@ -67,9 +111,9 @@ export function Nav() {
       }}
     >
       <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6">
-        <Link href="/" aria-label="Bean Leaf Brew home" onClick={closeMenus} className="flex shrink-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b6a3c]">
+        <Link href="/" aria-label="Bean Leaf Brew home" onClick={scrollToHome} className="flex shrink-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b6a3c]">
           <Image src="/images/logo.png" alt="" width={64} height={64} className="h-10 w-10 object-contain sm:h-16 sm:w-16" preload />
-          <span className="max-w-20 font-serif text-sm leading-tight tracking-[0.04em] text-[#20110c] sm:max-w-none sm:text-base">Bean Leaf Brew</span>
+          <span className="font-serif text-xl leading-tight tracking-[0.04em] text-[#20110c] sm:text-3xl">Bean Leaf Brew</span>
         </Link>
         <div className="hidden h-full items-center gap-5 lg:flex xl:gap-9">
           {menuGroups.map((group) => <div key={group.id} className="relative flex h-full items-center" onMouseEnter={() => { setActiveMenu(group.id); setUtilityOpen(null); }} onMouseLeave={() => setActiveMenu(null)}>
@@ -77,7 +121,7 @@ export function Nav() {
               className={cn(navLinkClass, "flex items-center gap-2 whitespace-nowrap", group.id === "shop" && pathname.startsWith("/shop") && "underline decoration-[#9b6a3c] underline-offset-8")}
               onFocus={(event) => { shopButtonRef.current = event.currentTarget; }}
               onClick={(event) => { shopButtonRef.current = event.currentTarget; setActiveMenu((value) => value === group.id ? null : group.id); setUtilityOpen(null); }}>
-              {group.label} <ChevronDown size={14} aria-hidden="true" className={cn("transition-transform", activeMenu === group.id && "rotate-180")} />
+              {group.label}
             </button>
             {activeMenu === group.id && (
               <div id={`desktop-${group.id}-menu`} className="absolute left-0 top-full hidden max-h-[calc(100dvh-6rem)] w-[320px] max-w-[calc(100vw-3rem)] overflow-y-auto border border-[#20110c]/10 bg-white shadow-[0_20px_35px_rgba(26,14,8,0.12)] lg:block">
@@ -87,11 +131,10 @@ export function Nav() {
                       key={link.href}
                       href={link.href}
                       onClick={closeMenus}
-                      className="group flex items-center gap-3 p-2 text-[11px] uppercase tracking-[0.06em] text-[#20110c] transition-colors hover:bg-[#e2d2bf] focus-visible:bg-[#e2d2bf] focus-visible:outline-2 focus-visible:outline-[#9b6a3c]"
+                      className="group flex items-center gap-3 p-2 text-[12px] font-medium uppercase tracking-[0.06em] text-[#20110c] transition-colors hover:bg-[#e2d2bf] focus-visible:bg-[#e2d2bf] focus-visible:outline-2 focus-visible:outline-[#9b6a3c]"
                     >
                       <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#eee3d2]"><CategoryVisual category={link} sizes="48px" /></span>
                       <span className="flex-1">{link.label}{link.comingSoon && <span className="mt-1 block text-[8px] tracking-widest text-[#987e61]">Coming soon</span>}</span>
-                      <ArrowUpRight size={16} className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </Link>
                   ))}
                 </div>
@@ -122,7 +165,7 @@ export function Nav() {
       {mobileOpen && (
         <div id="mobile-navigation" className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-[#20110c]/10 bg-white px-6 py-4 lg:hidden">
           {menuGroups.map((group) => <div key={group.id}>
-            <button type="button" onClick={(event) => { shopButtonRef.current = event.currentTarget; setActiveMenu((value) => value === group.id ? null : group.id); }} aria-expanded={activeMenu === group.id} aria-controls={`mobile-${group.id}-menu`} className="flex w-full items-center justify-between py-3 text-xs uppercase tracking-widest text-[#20110c]">{group.label}<ChevronDown size={16} aria-hidden="true" className={cn("transition-transform", activeMenu === group.id && "rotate-180")} /></button>
+            <button type="button" onClick={(event) => { shopButtonRef.current = event.currentTarget; setActiveMenu((value) => value === group.id ? null : group.id); }} aria-expanded={activeMenu === group.id} aria-controls={`mobile-${group.id}-menu`} className="flex w-full items-center justify-between py-3 text-xs uppercase tracking-widest text-[#20110c]">{group.label}</button>
             {activeMenu === group.id && <div id={`mobile-${group.id}-menu`} className="mb-3 border-l border-[#d4c4b0] pl-4">{group.items.map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} className="flex items-center gap-4 py-2 text-xs uppercase tracking-wide text-[#4a2818]"><span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#eee3d2]"><CategoryVisual category={link} sizes="48px" /></span><span>{link.label}{link.comingSoon && <span className="mt-1 block text-[8px] text-[#765f4f]">Coming soon</span>}</span></Link>)}</div>}
           </div>)}
           {links.map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} className="block py-3 text-xs uppercase tracking-widest text-[#4a2818]">{link.label}</Link>)}

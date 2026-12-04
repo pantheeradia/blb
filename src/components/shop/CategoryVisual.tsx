@@ -17,7 +17,13 @@ export function CategoryVisual({ category, image, sizes = "128px" }: { category:
       alt=""
       fill
       sizes={sizes}
-      className={category.image ? (isHoyya || isConcentrate || isMerchandise || isGifting ? "object-cover" : "object-contain p-3 mix-blend-multiply") : "object-cover"}
+      className={category.image
+        ? isHoyya
+          ? "object-contain" // HOYYA range pictures fit the frame without looking zoomed in; container size stays the same
+          : isConcentrate || isMerchandise || isGifting
+            ? "object-cover"
+            : "object-contain p-3 mix-blend-multiply"
+        : "object-cover"}
     />
   ) : (
     <span className="flex h-full w-full items-center justify-center text-[#8a6542]" aria-hidden="true"><Icon className="h-[38%] w-[38%]" strokeWidth={1.25} /></span>
