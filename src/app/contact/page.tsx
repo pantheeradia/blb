@@ -12,7 +12,7 @@ export default function ContactPage() {
     <>
       <Nav />
       <CartDrawer />
-      <main className="min-h-screen bg-white pt-20">
+      <main className="min-h-screen bg-white pt-24">
         <div className="max-w-6xl mx-auto px-6 py-12 sm:px-8 sm:py-16">
           <div className="mb-12">
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#C9953C] mb-2">Get in Touch</p>

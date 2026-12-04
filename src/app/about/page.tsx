@@ -3,7 +3,7 @@ import AboutContent from "./AboutContent";
 export const metadata = {
   title: "Our Story - Bean Leaf Brew",
   description:
-    "The story behind Bean Leaf Brew — artisan coffee from Whitefield, Bengaluru, and HOYYA instant beverages. Quality, authenticity and everyday delight in every sip.",
+    "Discover Bean Leaf Brew, founded in 2023 by Arun Pantheeradi. Our story spans small-batch coffee, our Whitefield café and HOYYA everyday beverages.",
 };
 
 export default function AboutPage() {

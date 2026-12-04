@@ -2,19 +2,6 @@
 // nutrition claims here once approved HOYYA label information is available.
 export const HOYYA_EDUCATION = [
   {
-    slug: "hoyya-tea",
-    name: "HOYYA Tea",
-    theme: "tea" as const,
-    title: "Find your cup of comfort.",
-    description: "Get to know the leaves, blends and flavours behind your tea ritual.",
-    spotlight: "Tea leaves & blends",
-    facts: [
-      { title: "Start with the base", text: "The tea base, spices and flavourings help shape a blend's taste. Check the ingredient list to see what is in your cup." },
-      { title: "Every blend is different", text: "Tea blends and premixes can have different ingredients and preparation methods. Follow the instructions for your chosen product." },
-      { title: "Make an informed choice", text: "Look at serving size, added sugar and allergens when comparing blends." },
-    ],
-  },
-  {
     slug: "hoyya-protein",
     name: "HOYYA Protein",
     theme: "protein" as const,

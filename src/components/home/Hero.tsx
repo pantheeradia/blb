@@ -2,7 +2,7 @@
 
 import { LoadingImage as Image } from "@/components/LoadingImage";
 import { LoaderCircle, Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   DEFAULT_HERO_CONFIG,
   DEFAULT_HERO_IMAGES,
@@ -10,6 +10,22 @@ import {
   inferVideoMimeType,
   type HeroConfig,
 } from "@/lib/heroConfig";
+
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const mediaQuery = window.matchMedia(reducedMotionQuery);
+  mediaQuery.addEventListener("change", onChange);
+  return () => mediaQuery.removeEventListener("change", onChange);
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia(reducedMotionQuery).matches;
+}
+
+function getReducedMotionServerSnapshot() {
+  return true;
+}
 
 export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) {
   const hasVideo = Boolean(config.videoEnabled && config.videoUrl.trim());
@@ -29,41 +45,46 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
   const [isPlaying, setIsPlaying] = useState(true);
   const [videoLoading, setVideoLoading] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot
+  );
 
   const currentSlide = slideCount > 0 ? activeSlide % slideCount : 0;
 
   useEffect(() => {
-    if (!isPlaying || slideCount <= 1) return;
+    if (!isPlaying || prefersReducedMotion || slideCount <= 1) return;
     const timer = window.setTimeout(
       () => setActiveSlide((current) => (current + 1) % slideCount),
       3000
     );
     return () => window.clearTimeout(timer);
-  }, [currentSlide, isPlaying, slideCount]);
+  }, [currentSlide, isPlaying, prefersReducedMotion, slideCount]);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !hasVideo) return;
-    if (currentSlide === 0 && isPlaying) {
+    if (currentSlide === 0 && isPlaying && !prefersReducedMotion) {
       void video.play().catch(() => setVideoLoading(false));
     } else {
       video.pause();
     }
-  }, [currentSlide, hasVideo, isPlaying, videoUrl]);
+  }, [currentSlide, hasVideo, isPlaying, prefersReducedMotion, videoUrl]);
 
   return (
     <section
       aria-label="Bean Leaf Brew highlights"
       aria-roledescription="carousel"
-      className="relative overflow-hidden bg-[#0F0705] pt-20"
+      className="relative overflow-hidden bg-[#0F0705] pt-24"
     >
       <h1 className="sr-only">
         Bean Leaf Brew — Specialty Coffee Roasted in Whitefield, Bengaluru
       </h1>
-      <div className="relative min-h-[360px] sm:min-h-[400px] md:h-[52dvh] md:min-h-[380px] md:max-h-[560px]">
+      <div className="relative min-h-[400px] sm:min-h-[440px] md:h-[60dvh] md:min-h-[460px] md:max-h-[640px]">
         <div className="absolute inset-0">
           <div
-            className="absolute inset-0 flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+            className="absolute inset-0 flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none"
             style={{ transform: `translateX(-${currentSlide * 100}%)` }}
           >
             {hasVideo && (
@@ -77,7 +98,6 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
                 <video
                   key={videoUrl}
                   ref={videoRef}
-                  autoPlay
                   muted
                   loop
                   playsInline
@@ -94,7 +114,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
                 </video>
                 {videoLoading && currentSlide === 0 && (
                   <span role="status" className="absolute right-6 top-6 text-white">
-                    <LoaderCircle size={20} className="animate-spin" />
+                    <LoaderCircle size={20} className="animate-spin motion-reduce:animate-none" />
                     <span className="sr-only">Loading video...</span>
                   </span>
                 )}

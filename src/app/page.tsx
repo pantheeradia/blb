@@ -5,9 +5,7 @@ import { Hero } from "@/components/home/Hero";
 import ShopByCategory from "@/components/home/ShopByCategory";
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { BrandStory } from "@/components/home/BrandStory";
-import { VideoQuote } from "@/components/home/VideoQuote";
 import { Testimonials } from "@/components/home/Testimonials";
-import { VideoSection } from "@/components/home/VideoSection";
 import { PartnerMarquee } from "@/components/home/PartnerMarquee";
 import { getAllProducts, getFeaturedProducts } from "@/lib/products";
 import { DEFAULT_HERO_CONFIG, getHeroConfig } from "@/lib/hero";
@@ -34,10 +32,8 @@ export default async function HomePage() {
         <ShopByCategory products={catalog} />
         <FeaturedProducts products={bestsellers} />
         <BrandStory />
-        <VideoQuote />
         <Testimonials />
         <PartnerMarquee />
-        <VideoSection />
       </main>
       <Footer />
     </>
