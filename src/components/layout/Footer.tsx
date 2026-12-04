@@ -1,9 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  IconBrandFacebook,
   IconBrandInstagram,
-  IconBrandX,
+  IconBrandLinkedin,
+  IconBrandYoutube,
 } from "@tabler/icons-react";
 import { STOREFRONT_CATEGORIES, collectionHref } from "@/lib/storefrontCategories";
 
@@ -38,13 +38,34 @@ export function Footer() {
               >
                 Leave Us a Review
               </h3>
-              <div
-                aria-hidden="true"
-                className="flex items-center gap-4 text-[#F7F0E6]/75"
-              >
-                <IconBrandX className="h-5 w-5" />
-                <IconBrandFacebook className="h-5 w-5" />
-                <IconBrandInstagram className="h-5 w-5" />
+              <div className="flex items-center gap-4 text-[#F7F0E6]/75">
+                <a
+                  href="https://www.instagram.com/beanleafbrew?dmpr=MXMyNHU4eGtsZzA2aA%3D%3D&utm_source=qr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
+                >
+                  <IconBrandInstagram aria-hidden="true" className="h-7 w-7" />
+                </a>
+                <a
+                  href="https://www.linkedin.com/company/bean-leaf-brew/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
+                >
+                  <IconBrandLinkedin aria-hidden="true" className="h-7 w-7" />
+                </a>
+                <a
+                  href="https://youtube.com/@beanleafbrew?si=zj2s1gilH6SeIAv0"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="YouTube"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
+                >
+                  <IconBrandYoutube aria-hidden="true" className="h-7 w-7" />
+                </a>
               </div>
             </div>
           </div>
