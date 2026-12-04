@@ -35,7 +35,8 @@ export default function CategoryImagesPage() {
         <h1 className="text-white text-2xl font-semibold">Category Images</h1>
         <p className="text-gray-500 text-sm mt-1">
           Upload or replace category images used in the Shop by Category section
-          and navigation dropdowns. Leave blank to use the default static image.
+          and navigation dropdowns. Uploaded files and image URLs are fitted to
+          a 768x768 square without cropping. Leave blank to use the default static image.
         </p>
       </div>
 
@@ -63,7 +64,7 @@ export default function CategoryImagesPage() {
                             alt=""
                             width={40}
                             height={40}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs">-</div>
@@ -76,14 +77,14 @@ export default function CategoryImagesPage() {
                     </div>
                   </td>
                   <td className="px-5 py-3">
-                    <div className="w-20 h-12 bg-gray-800 overflow-hidden rounded flex-shrink-0 border border-gray-700">
+                    <div className="relative w-20 h-12 bg-gray-800 overflow-hidden rounded flex-shrink-0 border border-gray-700">
                       {currentImage ? (
                         <Image
                           src={currentImage}
                           alt=""
                           fill
-                          className="object-cover"
-                          sizes="40px"
+                          className="object-contain"
+                          sizes="80px"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-gray-600 text-[10px]">—</div>
@@ -95,6 +96,16 @@ export default function CategoryImagesPage() {
                       slug={category.slug}
                       currentImage={currentImage}
                       hasOverride={Boolean(overrides[category.slug])}
+                      onSaved={(url) =>
+                        setOverrides((current) => ({ ...current, [category.slug]: url }))
+                      }
+                      onRemoved={() =>
+                        setOverrides((current) => {
+                          const next = { ...current };
+                          delete next[category.slug];
+                          return next;
+                        })
+                      }
                     />
                   </td>
                   <td className="px-5 py-3">
@@ -129,33 +140,131 @@ export default function CategoryImagesPage() {
 
 // ── Per-category uploader ──────────────────────────────────────────────
 
+const CATEGORY_IMAGE_SIZE = 768;
+
+async function loadImageFromUrl(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new window.Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => resolve(image);
+    image.onerror = () =>
+      reject(
+        new Error(
+          "Could not load that image URL. It must be public and allow cross-origin access.",
+        ),
+      );
+    image.src = url;
+  });
+}
+
+async function normalizeCategoryImage(file: File | string): Promise<File> {
+  const image =
+    typeof file === "string"
+      ? await loadImageFromUrl(file)
+      : await createImageBitmap(file);
+  const isBitmap = image instanceof ImageBitmap;
+  const imageWidth = isBitmap ? image.width : image.naturalWidth;
+  const imageHeight = isBitmap ? image.height : image.naturalHeight;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = CATEGORY_IMAGE_SIZE;
+    canvas.height = CATEGORY_IMAGE_SIZE;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Could not prepare the category image.");
+
+    context.fillStyle = "#eee3d2";
+    context.fillRect(0, 0, CATEGORY_IMAGE_SIZE, CATEGORY_IMAGE_SIZE);
+
+    const scale = Math.min(
+      CATEGORY_IMAGE_SIZE / imageWidth,
+      CATEGORY_IMAGE_SIZE / imageHeight,
+    );
+    const width = imageWidth * scale;
+    const height = imageHeight * scale;
+    context.drawImage(
+      image,
+      (CATEGORY_IMAGE_SIZE - width) / 2,
+      (CATEGORY_IMAGE_SIZE - height) / 2,
+      width,
+      height,
+    );
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((result) => {
+        if (result) resolve(result);
+        else reject(new Error("Could not encode the category image."));
+      }, "image/png");
+    });
+
+    return new File([blob], "category-image.png", { type: "image/png" });
+  } finally {
+    if (isBitmap) image.close();
+  }
+}
+
 function CategoryImageUploader({
   slug,
   currentImage,
   hasOverride,
+  onSaved,
+  onRemoved,
 }: {
   slug: string;
   currentImage: string | undefined;
   hasOverride: boolean;
+  onSaved: (url: string) => void;
+  onRemoved: () => void;
 }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
 
   async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
+    await uploadImage(files[0]);
+  }
+
+  async function handleUrlUpload() {
+    setError("");
+    let url: URL;
+    try {
+      url = new URL(imageUrl.trim(), window.location.origin);
+    } catch {
+      setError("Enter a valid image URL.");
+      return;
+    }
+    if (
+      (url.protocol !== "https:" && url.protocol !== "http:") ||
+      url.username ||
+      url.password
+    ) {
+      setError("Enter a public HTTP or HTTPS image URL.");
+      return;
+    }
+    if (await uploadImage(url.href)) setImageUrl("");
+  }
+
+  async function uploadImage(source: File | string): Promise<boolean> {
     setUploading(true);
     setError("");
-    const file = files[0];
-    const fd = new FormData();
-    fd.append("file", file);
     try {
+      const normalizedFile = await normalizeCategoryImage(source);
+      const fd = new FormData();
+      fd.append("file", normalizedFile);
       const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
       if (!res.ok) throw new Error("Upload failed");
       const data = await res.json();
       if (!data.url) throw new Error("No image URL returned");
       await saveOverride(data.url);
-    } catch {
-      setError("Image upload failed. Please try again.");
+      onSaved(data.url);
+      return true;
+    } catch (uploadError) {
+      setError(
+        uploadError instanceof Error
+          ? uploadError.message
+          : "Image upload failed. Please try again.",
+      );
+      return false;
     } finally {
       setUploading(false);
     }
@@ -171,15 +280,29 @@ function CategoryImageUploader({
   }
 
   async function removeOverride() {
-    await fetch("/api/admin/category-images", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ [slug]: "" }),
-    });
+    setUploading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/category-images", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [slug]: "" }),
+      });
+      if (!res.ok) throw new Error("Could not remove the category image.");
+      onRemoved();
+    } catch (removeError) {
+      setError(
+        removeError instanceof Error
+          ? removeError.message
+          : "Could not remove the category image.",
+      );
+    } finally {
+      setUploading(false);
+    }
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="min-w-52 space-y-2">
       <input
         type="file"
         accept="image/*"
@@ -187,12 +310,32 @@ function CategoryImageUploader({
         onChange={(e) => handleFiles(e.target.files)}
         className="block w-full text-xs text-gray-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-amber-600 file:text-white hover:file:bg-amber-500 disabled:opacity-50 cursor-pointer"
       />
+      <div className="flex gap-2">
+        <input
+          type="url"
+          value={imageUrl}
+          disabled={uploading}
+          onChange={(e) => setImageUrl(e.target.value)}
+          placeholder="Paste an image URL"
+          aria-label={`Image URL for ${slug}`}
+          className="min-w-0 flex-1 rounded border border-gray-700 bg-gray-800 px-2 py-1 text-xs text-gray-200 placeholder:text-gray-500 disabled:opacity-50"
+        />
+        <button
+          type="button"
+          onClick={handleUrlUpload}
+          disabled={uploading || !imageUrl.trim()}
+          className="rounded bg-amber-600 px-2 py-1 text-xs font-medium text-white hover:bg-amber-500 disabled:opacity-50"
+        >
+          Upload URL
+        </button>
+      </div>
       {uploading && <span className="text-xs text-amber-400 animate-pulse">Uploading…</span>}
-      {error && <span className="text-xs text-red-500">{error}</span>}
+      {error && <span role="alert" className="block text-xs text-red-500">{error}</span>}
       {hasOverride && currentImage && (
         <button
           type="button"
           onClick={removeOverride}
+          disabled={uploading}
           className="text-xs text-red-500 hover:text-red-400 underline disabled:opacity-50"
         >
           Remove
