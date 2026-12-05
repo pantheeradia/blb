@@ -1,6 +1,18 @@
+export interface HeroOverlay {
+  enabled: boolean;
+  // Free-form text, one line per line break. Rendered as separate lines so
+  // the heading/subheading/etc. split is entirely up to whoever edits it.
+  text: string;
+  ctaLabel: string;
+  ctaHref: string;
+}
+
 export interface HeroImage {
   src: string;
   alt: string;
+  // Optional text shown on top of THIS image only (left-aligned).
+  // Each image/video can have its own text, or none at all.
+  overlay?: HeroOverlay;
 }
 
 export interface HeroConfig {
@@ -8,6 +20,8 @@ export interface HeroConfig {
   videoPoster: string;
   videoEnabled: boolean;
   images: HeroImage[];
+  // Optional text shown on top of the video slide only.
+  videoOverlay?: HeroOverlay;
 }
 
 export const HERO_SETTINGS_KEY = "hero_config";
@@ -15,6 +29,14 @@ export const HERO_CACHE_TAG = "hero-config";
 
 export const DEFAULT_HERO_VIDEO_URL = "/videos/file.mp4";
 export const DEFAULT_HERO_VIDEO_POSTER = "/images/HB_03.webp";
+
+// Disabled by default so slides render with no text unless one is set.
+export const DEFAULT_HERO_OVERLAY: HeroOverlay = {
+  enabled: false,
+  text: "",
+  ctaLabel: "",
+  ctaHref: "",
+};
 
 export const DEFAULT_HERO_IMAGES: HeroImage[] = [
   { src: "/images/HB_03.webp", alt: "House Brew coffee and a traditional filter" },
@@ -28,6 +50,7 @@ export const DEFAULT_HERO_CONFIG: HeroConfig = {
   videoPoster: DEFAULT_HERO_VIDEO_POSTER,
   videoEnabled: true,
   images: DEFAULT_HERO_IMAGES,
+  videoOverlay: DEFAULT_HERO_OVERLAY,
 };
 
 export function inferVideoMimeType(url: string): string | undefined {
@@ -36,6 +59,38 @@ export function inferVideoMimeType(url: string): string | undefined {
   if (clean.endsWith(".mov")) return "video/quicktime";
   if (clean.endsWith(".mp4") || clean.endsWith(".m4v")) return "video/mp4";
   return undefined;
+}
+
+/** Split overlay text into its non-empty lines, in order. */
+export function heroOverlayLines(overlay: HeroOverlay): string[] {
+  return overlay.text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
+/** Parse and sanitize a (possibly partial/untrusted) hero overlay payload. */
+export function parseHeroOverlay(raw: unknown): HeroOverlay {
+  if (!raw || typeof raw !== "object") return DEFAULT_HERO_OVERLAY;
+  const value = raw as Partial<HeroOverlay> & {
+    // Accept the old multi-field shape too, so previously saved configs
+    // still show something instead of going blank.
+    eyebrow?: string;
+    heading?: string;
+    subheading?: string;
+  };
+  const text =
+    typeof value.text === "string"
+      ? value.text
+      : [value.eyebrow, value.heading, value.subheading]
+          .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
+          .join("\n");
+  return {
+    enabled: typeof value.enabled === "boolean" ? value.enabled : false,
+    text,
+    ctaLabel: typeof value.ctaLabel === "string" ? value.ctaLabel.trim() : "",
+    ctaHref: typeof value.ctaHref === "string" ? value.ctaHref.trim() : "",
+  };
 }
 
 export function parseHeroConfig(raw: string | null | undefined): HeroConfig {
@@ -57,6 +112,8 @@ export function parseHeroConfig(raw: string | null | undefined): HeroConfig {
     const videoEnabled =
       typeof parsed.videoEnabled === "boolean" ? parsed.videoEnabled : true;
 
+    const videoOverlay = parseHeroOverlay(parsed.videoOverlay);
+
     const images: HeroImage[] = Array.isArray(parsed.images)
       ? parsed.images
           .filter(
@@ -72,6 +129,7 @@ export function parseHeroConfig(raw: string | null | undefined): HeroConfig {
               typeof item.alt === "string" && item.alt.trim().length > 0
                 ? item.alt.trim()
                 : `Bean Leaf Brew hero slide ${idx + 1}`,
+            overlay: parseHeroOverlay(item.overlay),
           }))
       : DEFAULT_HERO_IMAGES;
 
@@ -82,6 +140,7 @@ export function parseHeroConfig(raw: string | null | undefined): HeroConfig {
         videoPoster: videoPoster || DEFAULT_HERO_VIDEO_POSTER,
         videoEnabled,
         images: DEFAULT_HERO_IMAGES,
+        videoOverlay,
       };
     }
 
@@ -90,6 +149,7 @@ export function parseHeroConfig(raw: string | null | undefined): HeroConfig {
       videoPoster,
       videoEnabled,
       images,
+      videoOverlay,
     };
   } catch {
     return DEFAULT_HERO_CONFIG;

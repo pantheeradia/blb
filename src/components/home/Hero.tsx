@@ -1,31 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { LoadingImage as Image } from "@/components/LoadingImage";
-import { LoaderCircle, Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { LoaderCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import {
   DEFAULT_HERO_CONFIG,
   DEFAULT_HERO_IMAGES,
+  DEFAULT_HERO_OVERLAY,
   DEFAULT_HERO_VIDEO_POSTER,
+  heroOverlayLines,
   inferVideoMimeType,
   type HeroConfig,
 } from "@/lib/heroConfig";
-
-const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
-
-function subscribeToReducedMotion(onChange: () => void) {
-  const mediaQuery = window.matchMedia(reducedMotionQuery);
-  mediaQuery.addEventListener("change", onChange);
-  return () => mediaQuery.removeEventListener("change", onChange);
-}
-
-function getReducedMotionSnapshot() {
-  return window.matchMedia(reducedMotionQuery).matches;
-}
-
-function getReducedMotionServerSnapshot() {
-  return true;
-}
 
 export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) {
   const hasVideo = Boolean(config.videoEnabled && config.videoUrl.trim());
@@ -42,35 +29,42 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
 
   const slideCount = (hasVideo ? 1 : 0) + images.length;
   const [activeSlide, setActiveSlide] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
   const [videoLoading, setVideoLoading] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const prefersReducedMotion = useSyncExternalStore(
-    subscribeToReducedMotion,
-    getReducedMotionSnapshot,
-    getReducedMotionServerSnapshot
-  );
 
   const currentSlide = slideCount > 0 ? activeSlide % slideCount : 0;
 
+  // Each slide (the video, or any individual image) can carry its own
+  // optional overlay text — never a single caption shared by every slide.
+  const overlay =
+    hasVideo && currentSlide === 0
+      ? config.videoOverlay ?? DEFAULT_HERO_OVERLAY
+      : images[hasVideo ? currentSlide - 1 : currentSlide]?.overlay ??
+        DEFAULT_HERO_OVERLAY;
+  const overlayLines = heroOverlayLines(overlay);
+  const showOverlay = overlay.enabled && overlayLines.length > 0;
+
+  // Always auto-advance the carousel — there's no pause control, so this
+  // keeps running regardless of reduced-motion preference.
   useEffect(() => {
-    if (!isPlaying || prefersReducedMotion || slideCount <= 1) return;
+    if (slideCount <= 1) return;
     const timer = window.setTimeout(
       () => setActiveSlide((current) => (current + 1) % slideCount),
-      3000
+      6000
     );
     return () => window.clearTimeout(timer);
-  }, [currentSlide, isPlaying, prefersReducedMotion, slideCount]);
+  }, [currentSlide, slideCount]);
 
+  // Always try to autoplay the video slide when it's showing.
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !hasVideo) return;
-    if (currentSlide === 0 && isPlaying && !prefersReducedMotion) {
+    if (currentSlide === 0) {
       void video.play().catch(() => setVideoLoading(false));
     } else {
       video.pause();
     }
-  }, [currentSlide, hasVideo, isPlaying, prefersReducedMotion, videoUrl]);
+  }, [currentSlide, hasVideo, videoUrl]);
 
   return (
     <section
@@ -84,7 +78,9 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
       <div className="relative min-h-[440px] sm:min-h-[480px] md:h-[66dvh] md:min-h-[520px] md:max-h-[700px]">
         <div className="absolute inset-0">
           <div
-            className="absolute inset-0 flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none"
+            // hero-slides (globals.css) forces the transition to always
+            // play, beating the site-wide reduced-motion override.
+            className="hero-slides absolute inset-0 flex will-change-transform"
             style={{ transform: `translateX(-${currentSlide * 100}%)` }}
           >
             {hasVideo && (
@@ -146,6 +142,31 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#20110c]/50 to-transparent" />
         </div>
 
+        {showOverlay && (
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center">
+            <div
+              key={currentSlide}
+              className="hero-overlay-enter pointer-events-auto max-w-md px-6 text-left text-white sm:px-10 md:px-14"
+            >
+              <h2 className="font-serif text-3xl leading-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)] sm:text-4xl md:text-5xl">
+                {overlayLines.map((line, lineIndex) => (
+                  <span className="block" key={lineIndex}>
+                    {line}
+                  </span>
+                ))}
+              </h2>
+              {overlay.ctaLabel.trim() && overlay.ctaHref.trim() && (
+                <Link
+                  href={overlay.ctaHref}
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#e4b97d] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-[#20110c] transition-colors hover:bg-[#f0cf9d] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                >
+                  {overlay.ctaLabel}
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+
         {slideCount > 1 && (
           <div
             aria-label="Choose hero slide"
@@ -189,14 +210,6 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
             })}
           </div>
         )}
-        <button
-          type="button"
-          aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
-          onClick={() => setIsPlaying((playing) => !playing)}
-          className="absolute bottom-4 right-5 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-[#20110c]/35 text-[#fffaf2] backdrop-blur-sm hover:bg-[#20110c]/60 focus-visible:outline-2 focus-visible:outline-[#e4b97d]"
-        >
-          {isPlaying ? <Pause size={12} /> : <Play size={12} />}
-        </button>
       </div>
     </section>
   );
