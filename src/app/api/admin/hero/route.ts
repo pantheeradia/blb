@@ -9,6 +9,7 @@ import {
   HERO_SETTINGS_KEY,
   fetchHeroConfigFromDb,
   invalidateHeroCache,
+  parseHeroOverlay,
   type HeroConfig,
   type HeroImage,
 } from "@/lib/hero";
@@ -56,7 +57,10 @@ async function handleSave(req: NextRequest) {
           typeof item.alt === "string" && item.alt.trim().length > 0
             ? item.alt.trim()
             : `Bean Leaf Brew hero slide ${idx + 1}`,
+        overlay: parseHeroOverlay(item.overlay),
       }));
+
+    const videoOverlay = parseHeroOverlay(body.videoOverlay);
 
     const hasActiveVideo = videoEnabled && videoUrl.length > 0;
     if (!hasActiveVideo && images.length === 0) {
@@ -74,6 +78,7 @@ async function handleSave(req: NextRequest) {
       videoPoster,
       videoEnabled,
       images,
+      videoOverlay,
     };
 
     const now = new Date().toISOString();

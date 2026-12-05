@@ -28,6 +28,9 @@ export interface TimelineItem {
   paragraphs: string[];
   image: string;
   imageAlt?: string;
+  // "cover" (default) fills the frame and may crop; "contain" always shows
+  // the whole image untouched, letterboxed inside the frame if needed.
+  imageFit?: "cover" | "contain";
   list?: TimelineListItem[];
   link?: TimelineLink;
   signOff?: string[];
@@ -85,12 +88,17 @@ function TimelineEntry({ item, index }: { item: TimelineItem; index: number }) {
           imageSide === "left" ? "lg:order-1 lg:pr-10" : "lg:order-2 lg:pl-10"
         )}
       >
-        <div className="relative aspect-[16/10] w-full max-w-md overflow-hidden rounded-2xl border border-[#D4C4B0] bg-[#EAD9C8]">
+        <div
+          className={cn(
+            "relative w-full max-w-md overflow-hidden rounded-2xl border border-[#D4C4B0] bg-[#EAD9C8]",
+            item.imageFit === "contain" ? "aspect-[4/5]" : "aspect-[16/10]"
+          )}
+        >
           <Image
             src={item.image}
             alt={item.imageAlt ?? ""}
             fill
-            className="object-cover"
+            className={item.imageFit === "contain" ? "object-contain" : "object-cover"}
             sizes="(max-width: 1023px) 90vw, 420px"
           />
         </div>

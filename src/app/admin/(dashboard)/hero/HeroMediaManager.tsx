@@ -7,11 +7,13 @@ import { LoadingImage } from "@/components/LoadingImage";
 import {
   DEFAULT_HERO_CONFIG,
   DEFAULT_HERO_IMAGES,
+  DEFAULT_HERO_OVERLAY,
   DEFAULT_HERO_VIDEO_POSTER,
   DEFAULT_HERO_VIDEO_URL,
   inferVideoMimeType,
   type HeroConfig,
   type HeroImage,
+  type HeroOverlay,
 } from "@/lib/heroConfig";
 
 const CLIENT_UPLOAD_THRESHOLD = 4 * 1024 * 1024; // 4MB
@@ -211,6 +213,21 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
       ...prev,
       images: prev.images.map((img, i) =>
         i === index ? { ...img, [field]: value } : img
+      ),
+    }));
+  }
+
+  function updateImageOverlay(
+    index: number,
+    field: keyof HeroOverlay,
+    value: string | boolean
+  ) {
+    setConfig((prev) => ({
+      ...prev,
+      images: prev.images.map((img, i) =>
+        i === index
+          ? { ...img, overlay: { ...(img.overlay ?? DEFAULT_HERO_OVERLAY), [field]: value } }
+          : img
       ),
     }));
   }
@@ -535,6 +552,71 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
                 onChange={(e) => handlePosterFile(e.target.files)}
               />
             </div>
+
+            {/* Optional text overlay shown only on this video slide */}
+            <div className="border-t border-gray-800 pt-4">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-gray-300 text-xs font-semibold uppercase tracking-wider">
+                  Text on this slide (optional)
+                </p>
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={config.videoOverlay?.enabled ?? false}
+                    onChange={(e) =>
+                      setConfig((prev) => ({
+                        ...prev,
+                        videoOverlay: {
+                          ...(prev.videoOverlay ?? DEFAULT_HERO_OVERLAY),
+                          enabled: e.target.checked,
+                        },
+                      }))
+                    }
+                    className="w-4 h-4 rounded accent-amber-500"
+                  />
+                  <span className="text-gray-200 text-xs">Show text on video</span>
+                </label>
+              </div>
+              <textarea
+                className={inputCls + " min-h-24 resize-y"}
+                value={config.videoOverlay?.text ?? ""}
+                onChange={(e) =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    videoOverlay: { ...(prev.videoOverlay ?? DEFAULT_HERO_OVERLAY), text: e.target.value },
+                  }))
+                }
+                placeholder={"Type the text for this slide.\nEach line you press Enter on becomes its own line on the hero."}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <input
+                  className={inputCls}
+                  value={config.videoOverlay?.ctaLabel ?? ""}
+                  onChange={(e) =>
+                    setConfig((prev) => ({
+                      ...prev,
+                      videoOverlay: { ...(prev.videoOverlay ?? DEFAULT_HERO_OVERLAY), ctaLabel: e.target.value },
+                    }))
+                  }
+                  placeholder="Button label (optional)"
+                />
+                <input
+                  className={inputCls}
+                  value={config.videoOverlay?.ctaHref ?? ""}
+                  onChange={(e) =>
+                    setConfig((prev) => ({
+                      ...prev,
+                      videoOverlay: { ...(prev.videoOverlay ?? DEFAULT_HERO_OVERLAY), ctaHref: e.target.value },
+                    }))
+                  }
+                  placeholder="Button link (optional)"
+                />
+              </div>
+              <p className="text-gray-500 text-[11px] mt-2">
+                Write one or more lines of text; each line break shows as a
+                new line on the hero. Leave blank and text won&apos;t show.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -764,6 +846,58 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
                           placeholder="Description of the hero image"
                         />
                       </div>
+                    </div>
+
+                    {/* Optional text overlay shown only on this image */}
+                    <div className="border-t border-gray-800 pt-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <p className="text-gray-300 text-xs font-semibold uppercase tracking-wider">
+                          Text on this slide (optional)
+                        </p>
+                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={image.overlay?.enabled ?? false}
+                            onChange={(e) =>
+                              updateImageOverlay(index, "enabled", e.target.checked)
+                            }
+                            className="w-4 h-4 rounded accent-amber-500"
+                          />
+                          <span className="text-gray-200 text-xs">Show text</span>
+                        </label>
+                      </div>
+                      <textarea
+                        className={inputCls + " min-h-24 resize-y"}
+                        value={image.overlay?.text ?? ""}
+                        onChange={(e) =>
+                          updateImageOverlay(index, "text", e.target.value)
+                        }
+                        placeholder={"Type the text for this slide.\nEach line you press Enter on becomes its own line on the hero."}
+                      />
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                        <input
+                          className={inputCls}
+                          value={image.overlay?.ctaLabel ?? ""}
+                          onChange={(e) =>
+                            updateImageOverlay(index, "ctaLabel", e.target.value)
+                          }
+                          placeholder="Button label (optional)"
+                        />
+                        <input
+                          className={inputCls}
+                          value={image.overlay?.ctaHref ?? ""}
+                          onChange={(e) =>
+                            updateImageOverlay(index, "ctaHref", e.target.value)
+                          }
+                          placeholder="Button link (optional)"
+                        />
+                      </div>
+                      <p className="text-gray-500 text-[11px] mt-2">
+                        Write one or more lines of text; each line break
+                        shows as a new line on the hero. Each slide has its
+                        own text — nothing here is shared with other images
+                        or the video.
+                      </p>
                     </div>
                   </div>
                 </div>

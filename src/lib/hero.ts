@@ -5,14 +5,18 @@ import { revalidateTag, unstable_cache } from "next/cache";
 import {
   DEFAULT_HERO_CONFIG,
   DEFAULT_HERO_IMAGES,
+  DEFAULT_HERO_OVERLAY,
   DEFAULT_HERO_VIDEO_POSTER,
   DEFAULT_HERO_VIDEO_URL,
   HERO_CACHE_TAG,
   HERO_SETTINGS_KEY,
+  heroOverlayLines,
   inferVideoMimeType,
   parseHeroConfig,
+  parseHeroOverlay,
   type HeroConfig,
   type HeroImage,
+  type HeroOverlay,
 } from "./heroConfig";
 
 const HERO_CACHE_TTL_SECONDS = 300;
@@ -45,12 +49,16 @@ export function invalidateHeroCache(): void {
 export {
   DEFAULT_HERO_CONFIG,
   DEFAULT_HERO_IMAGES,
+  DEFAULT_HERO_OVERLAY,
   DEFAULT_HERO_VIDEO_POSTER,
   DEFAULT_HERO_VIDEO_URL,
   HERO_CACHE_TAG,
   HERO_SETTINGS_KEY,
+  heroOverlayLines,
   inferVideoMimeType,
   parseHeroConfig,
+  parseHeroOverlay,
   type HeroConfig,
   type HeroImage,
+  type HeroOverlay,
 };

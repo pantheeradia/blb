@@ -111,15 +111,11 @@ export function Footer() {
               Get in touch
             </h3>
             <p className="text-sm font-semibold text-[#F7F0E6]">Bean Leaf Brew Cafe</p>
-            <a
-              href="https://maps.app.goo.gl/zsyJCfKn49sZ2YTc8?g_st=iw"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 block text-sm leading-6 text-[#F7F0E6]/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
-            >
-              Essensai 067, Whitefield - Hoskote Rd, Ardendale, Kannamangala,
-              Bengaluru, Karnataka 560115
-            </a>
+            <p className="mt-2 text-sm leading-6 text-[#F7F0E6]/75">
+              Bean Leaf Brew LLP
+              <br />
+              Prime square, Unit - 303, Third floor, Whitefield main road, Bangalore 560066 Karnataka India
+            </p>
             <p className="mt-3 text-sm leading-6 text-[#F7F0E6]/65">
               Cafe hours: 10 AM - 10 PM
             </p>
