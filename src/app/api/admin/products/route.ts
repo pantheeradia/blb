@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { name, slug, category, price, regularPrice, shortDescription, description,
             weight, roast, blend, ean, notes, tags, images, inStock, featured, visible,
-            weightOptions, brewingEquipmentOptions, options } = body;
+            comingSoon, weightOptions, brewingEquipmentOptions, options } = body;
 
     if (!name || !slug || !category || !price) {
       return NextResponse.json({ error: "name, slug, category, price are required" }, { status: 400 });
@@ -89,6 +89,7 @@ export async function POST(req: NextRequest) {
       inStock: Boolean(inStock),
       featured: Boolean(featured),
       visible: visible === undefined ? true : Boolean(visible),
+      comingSoon: Boolean(comingSoon),
       ean: ean ?? null,
       weightOptions: JSON.stringify(Array.isArray(weightOptions) ? weightOptions : []),
       brewingEquipmentOptions: JSON.stringify(Array.isArray(brewingEquipmentOptions) ? brewingEquipmentOptions : []),

@@ -58,6 +58,7 @@ function toProduct(row: typeof productsTable.$inferSelect): Product {
     tags: JSON.parse(row.tags) as string[],
     inStock: Boolean(row.inStock),
     visible: Boolean(row.visible),
+    comingSoon: Boolean(row.comingSoon),
     // Only expose coffee-specific fields when the category allows them.
     weight: showWeight ? (row.weight ?? undefined) : undefined,
     notes: showNotes && row.notes ? (JSON.parse(row.notes) as string[]) : undefined,

@@ -50,8 +50,8 @@ export function Nav() {
   }));
 
   const menuGroups = [
-    { id: "shop", label: "Shop", items: shopLinks },
     { id: "coffee", label: "Roasted Coffee", items: shopLinks.filter((item) => ["whole-bean", "ground-coffee", "filter-coffee-decoction"].includes(item.slug)) },
+    { id: "shop", label: "Shop", items: shopLinks },
     { id: "hoyya", label: "HOYYA Premix", items: shopLinks.filter((item) => item.slug.startsWith("hoyya-")) },
   ];
 
@@ -123,7 +123,7 @@ export function Nav() {
               {group.label}
             </button>
             {activeMenu === group.id && (
-              <div id={`desktop-${group.id}-menu`} className="motion-enter scrollbar-hide absolute left-0 top-full hidden max-h-[calc(100dvh-7rem)] w-[320px] max-w-[calc(100vw-3rem)] overflow-y-auto border border-[#20110c]/10 bg-white shadow-[0_20px_35px_rgba(26,14,8,0.12)] lg:block">
+              <div id={`desktop-${group.id}-menu`} className={cn("motion-enter scrollbar-hide absolute top-full hidden max-h-[calc(100dvh-7rem)] w-[320px] max-w-[calc(100vw-3rem)] overflow-y-auto border border-[#20110c]/10 bg-white shadow-[0_20px_35px_rgba(26,14,8,0.12)] lg:block", group.id === "shop" ? "-left-16" : "left-0")}>
                 <div className="flex flex-col gap-1 p-2">
                   {group.items.map((link) => (
                     <Link

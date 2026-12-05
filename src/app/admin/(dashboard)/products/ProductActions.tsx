@@ -37,6 +37,7 @@ interface DbProduct {
   inStock: number | boolean;
   featured: number | boolean;
   visible: number | boolean;
+  comingSoon: number | boolean;
   ean: string | null;
 }
 
@@ -58,6 +59,8 @@ interface ProductFormData {
   inStock: boolean;
   featured: boolean;
   visible: boolean;
+  // Shown in the shop as upcoming and not purchasable yet.
+  comingSoon: boolean;
   images: string[];
   // Ground-coffee selectable options. Weight options use string prices in the
   // form for easy editing; brewing equipment is a selected subset of the catalog.
@@ -71,7 +74,7 @@ interface ProductFormData {
 const EMPTY_FORM: ProductFormData = {
   name: "", slug: "", category: CATEGORIES[0]?.slug ?? "", price: "", regularPrice: "",
   shortDescription: "", description: "", weight: "", roast: [], blend: "", ean: "",
-  notes: "", tags: "", inStock: true, featured: false, visible: true, images: [],
+  notes: "", tags: "", inStock: true, featured: false, visible: true, comingSoon: false, images: [],
   // New products default to offering all brewing equipment.
   weightOptions: [], brewingEquipmentOptions: [...BREWING_EQUIPMENT_CATALOG],
   // Instant premix defaults.
@@ -87,7 +90,7 @@ function toForm(p: DbProduct): ProductFormData {
     weight: p.weight ?? "", roast: parseRoastLevels(p.roast), blend: p.blend ?? "", ean: p.ean ?? "",
     notes: (JSON.parse(p.notes || "[]") as string[]).join(", "),
     tags: (JSON.parse(p.tags || "[]") as string[]).join(", "),
-    inStock: Boolean(p.inStock), featured: Boolean(p.featured), visible: Boolean(p.visible),
+    inStock: Boolean(p.inStock), featured: Boolean(p.featured), visible: Boolean(p.visible), comingSoon: Boolean(p.comingSoon),
     images: JSON.parse(p.images || "[]") as string[],
     weightOptions: parseWeightOptions(p.weightOptions).map((w) => ({ label: w.label, price: String(w.price) })),
     // Keep only catalog values; if none stored yet, default to all.
@@ -631,9 +634,16 @@ function ProductModal({
               <input type="checkbox" checked={form.visible} onChange={(e) => set("visible", e.target.checked)} className="w-4 h-4 rounded accent-amber-500" />
               <span className="text-gray-300 text-sm">Show on Site</span>
             </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={form.comingSoon} onChange={(e) => set("comingSoon", e.target.checked)} className="w-4 h-4 rounded accent-amber-500" />
+              <span className="text-gray-300 text-sm">Coming Soon</span>
+            </label>
           </div>
           {!form.visible && (
             <p className="text-amber-400/80 text-xs -mt-2">This product is hidden and will not be visible on the site.</p>
+          )}
+          {form.comingSoon && (
+            <p className="text-amber-400/80 text-xs -mt-2">This product will appear as an upcoming arrival and cannot be added to the cart until Coming Soon is turned off.</p>
           )}
 
           <div>
@@ -765,7 +775,41 @@ export function ToggleVisibilityButton({ id, visible }: { id: number; visible: b
   );
 }
 
-// ── Add / Edit Buttons ────────────────────────────────────────────────────────
+// ── Toggle Coming Soon ─────────────────────────────────────────────
+
+export function ToggleComingSoonButton({ id, comingSoon }: { id: number; comingSoon: boolean }) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [optimisticComingSoon, setOptimisticComingSoon] = useState(comingSoon);
+
+  async function toggle() {
+    if (loading) return;
+    const nextValue = !optimisticComingSoon;
+    setOptimisticComingSoon(nextValue);
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/admin/products/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ comingSoon: nextValue }),
+      });
+      if (!response.ok) throw new Error("Coming Soon update failed");
+      router.refresh();
+    } catch {
+      setOptimisticComingSoon(!nextValue);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <button onClick={toggle} disabled={loading} aria-busy={loading} className={`text-xs px-2 py-0.5 rounded font-medium transition-opacity disabled:opacity-70 ${optimisticComingSoon ? "bg-amber-900 text-amber-300 hover:bg-amber-800" : "text-gray-600 hover:bg-gray-700"}`}>
+      {optimisticComingSoon ? "Coming Soon" : "-"}
+    </button>
+  );
+}
+
+// ── Add / Edit Buttons ─────────────────────────────────────────────
 
 export function AddProductButton() {
   const [open, setOpen] = useState(false);
