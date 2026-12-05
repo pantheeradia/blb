@@ -15,7 +15,7 @@ const links = [
   { label: "Our Story", href: "/about" },
 ];
 
-const navLinkClass = "relative py-2 text-[14px] font-semibold uppercase tracking-[0.18em] text-[#4a2818] transition-colors hover:text-[#9b6a3c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b6a3c]";
+const navLinkClass = "relative py-2 text-[14px] font-semibold uppercase tracking-[0.18em] text-espresso-brown transition-colors hover:text-lilac focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac";
 
 export function NavClient({ categories }: { categories: StorefrontCategory[] }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -89,7 +89,7 @@ export function NavClient({ categories }: { categories: StorefrontCategory[] }) 
 
   return (
     <nav ref={navRef} aria-label="Main navigation" data-gentle-motion
-      className="fixed inset-x-0 top-0 z-50 border-b border-[#20110c]/10 bg-white shadow-[0_4px_24px_rgba(26,14,8,0.04)]"
+      className="fixed inset-x-0 top-0 z-50 border-b border-espresso-brown/10 bg-beige shadow-[0_4px_24px_rgba(74,37,17,0.08)]"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           closeMenus();
@@ -101,29 +101,29 @@ export function NavClient({ categories }: { categories: StorefrontCategory[] }) 
       }}
     >
       <div className="mx-auto flex h-24 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6">
-        <Link href="/" aria-label="Bean Leaf Brew home" onClick={scrollToHome} className="ml-3 flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b6a3c] sm:ml-6">
+        <Link href="/" aria-label="Bean Leaf Brew home" onClick={scrollToHome} className="ml-3 flex shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac sm:ml-6">
           <Image src="/images/logo.png" alt="" width={96} height={96} className="h-16 w-16 object-contain sm:h-[5.5rem] sm:w-[5.5rem]" preload />
         </Link>
         <div className="hidden h-full items-center gap-8 lg:flex xl:gap-14">
           {menuGroups.map((group) => <div key={group.id} className="relative flex h-full items-center" onMouseEnter={() => { setActiveMenu(group.id); setUtilityOpen(null); }} onMouseLeave={() => setActiveMenu(null)}>
             <button type="button" aria-expanded={activeMenu === group.id} aria-controls={`desktop-${group.id}-menu`}
-              className={cn(navLinkClass, "flex items-center gap-2 whitespace-nowrap", group.id === "shop" && pathname.startsWith("/shop") && "underline decoration-[#9b6a3c] underline-offset-8")}
+              className={cn(navLinkClass, "flex items-center gap-2 whitespace-nowrap", group.id === "shop" && pathname.startsWith("/shop") && "underline decoration-lilac underline-offset-8")}
               onFocus={(event) => { shopButtonRef.current = event.currentTarget; }}
               onClick={(event) => { shopButtonRef.current = event.currentTarget; setActiveMenu((value) => value === group.id ? null : group.id); setUtilityOpen(null); }}>
               {group.label}
             </button>
             {activeMenu === group.id && (
-              <div id={`desktop-${group.id}-menu`} className={cn("motion-enter scrollbar-hide absolute top-full hidden max-h-[calc(100dvh-7rem)] w-[320px] max-w-[calc(100vw-3rem)] overflow-y-auto border border-[#20110c]/10 bg-white shadow-[0_20px_35px_rgba(26,14,8,0.12)] lg:block", group.id === "shop" ? "-left-16" : "left-0")}>
+              <div id={`desktop-${group.id}-menu`} className={cn("motion-enter scrollbar-hide absolute top-full hidden max-h-[calc(100dvh-7rem)] w-[320px] max-w-[calc(100vw-3rem)] overflow-y-auto border border-espresso-brown/15 bg-beige shadow-[0_20px_35px_rgba(74,37,17,0.14)] lg:block", group.id === "shop" ? "-left-16" : "left-0")}>
                 <div className="flex flex-col gap-1 p-2">
                   {group.items.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
                       onClick={closeMenus}
-                      className="group flex items-center gap-3 p-2 text-[13px] font-medium uppercase tracking-[0.06em] text-[#20110c] transition-colors hover:bg-[#e2d2bf] focus-visible:bg-[#e2d2bf] focus-visible:outline-2 focus-visible:outline-[#9b6a3c]"
+                      className="group flex items-center gap-3 p-2 text-[13px] font-medium uppercase tracking-[0.06em] text-espresso-brown transition-colors hover:bg-espresso-brown/5 focus-visible:bg-espresso-brown/5 focus-visible:outline-2 focus-visible:outline-lilac"
                     >
-                      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#eee3d2]"><CategoryVisual category={link} sizes="48px" /></span>
-                      <span className="flex-1">{link.label}{link.comingSoon && <span className="mt-1 block text-[8px] tracking-widest text-[#987e61]">Coming soon</span>}</span>
+                      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-beige"><CategoryVisual category={link} sizes="48px" /></span>
+                      <span className="flex-1">{link.label}{link.comingSoon && <span className="mt-1 block text-[8px] tracking-widest text-espresso-brown/65">Coming soon</span>}</span>
                     </Link>
                   ))}
                 </div>
@@ -133,31 +133,31 @@ export function NavClient({ categories }: { categories: StorefrontCategory[] }) 
           {links.map((link) => <Link key={link.href} href={link.href} onMouseEnter={() => setActiveMenu(null)} onFocus={() => setActiveMenu(null)} onClick={closeMenus} aria-current={pathname === link.href ? "page" : undefined} className={navLinkClass}>{link.label}</Link>)}
         </div>
         <div className="flex items-center gap-0 sm:gap-2">
-          <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full text-[#4a2818] hover:bg-[#f3ece3] focus-visible:outline-2 focus-visible:outline-[#9b6a3c]" aria-label="Search products" aria-expanded={utilityOpen === "search"} aria-controls="navigation-search" onClick={(event) => { utilityTriggerRef.current = event.currentTarget; setUtilityOpen((value) => value === "search" ? null : "search"); setActiveMenu(null); setMobileOpen(false); }}><Search size={20} /></button>
-          <button onClick={() => { closeMenus(); openCart(); }} className="relative p-2 text-[#4a2818] hover:text-[#9b6a3c] focus-visible:outline-2 focus-visible:outline-[#9b6a3c]" aria-label="Open cart">
+          <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full text-espresso-brown hover:bg-espresso-brown/5 focus-visible:outline-2 focus-visible:outline-lilac" aria-label="Search products" aria-expanded={utilityOpen === "search"} aria-controls="navigation-search" onClick={(event) => { utilityTriggerRef.current = event.currentTarget; setUtilityOpen((value) => value === "search" ? null : "search"); setActiveMenu(null); setMobileOpen(false); }}><Search size={20} /></button>
+          <button onClick={() => { closeMenus(); openCart(); }} className="relative p-2 text-espresso-brown hover:text-lilac focus-visible:outline-2 focus-visible:outline-lilac" aria-label="Open cart">
             <ShoppingBag size={20} />
-            {mounted && count > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#C9953C] text-[9px] font-semibold text-[#1A0E08]">{count}</span>}
+            {mounted && count > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-espresso-brown text-[9px] font-semibold text-beige">{count}</span>}
           </button>
-          <button type="button" className="flex h-10 w-10 items-center justify-center text-[#4a2818] lg:hidden" onClick={(event) => { shopButtonRef.current = event.currentTarget; setMobileOpen((value) => !value); setActiveMenu(null); setUtilityOpen(null); }} aria-label="Toggle menu" aria-expanded={mobileOpen} aria-controls="mobile-navigation">
+          <button type="button" className="flex h-10 w-10 items-center justify-center text-espresso-brown lg:hidden" onClick={(event) => { shopButtonRef.current = event.currentTarget; setMobileOpen((value) => !value); setActiveMenu(null); setUtilityOpen(null); }} aria-label="Toggle menu" aria-expanded={mobileOpen} aria-controls="mobile-navigation">
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
-      {utilityOpen === "search" && <form id="navigation-search" role="search" className="motion-enter border-t border-[#20110c]/10 px-4 py-5" onSubmit={(event) => { event.preventDefault(); router.push(`/shop?q=${encodeURIComponent(searchQuery.trim())}#catalog`); closeMenus(); }}>
+      {utilityOpen === "search" && <form id="navigation-search" role="search" className="motion-enter border-t border-espresso-brown/10 px-4 py-5" onSubmit={(event) => { event.preventDefault(); router.push(`/shop?q=${encodeURIComponent(searchQuery.trim())}#catalog`); closeMenus(); }}>
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <label htmlFor="navigation-search-input" className="sr-only">Search products</label>
-          <input ref={searchRef} id="navigation-search-input" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search coffee, premixes and more…" className="min-w-0 flex-1 border-b border-[#d4c4b0] py-3 text-sm outline-offset-4" />
-          <button type="submit" className="bg-[#20110c] px-4 py-3 text-xs text-white hover:bg-[#4a2818]">Search</button>
+          <input ref={searchRef} id="navigation-search-input" type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search coffee, premixes and more…" className="min-w-0 flex-1 border-b border-espresso-brown/20 py-3 text-sm outline-offset-4" />
+          <button type="submit" className="bg-espresso-brown px-4 py-3 text-xs text-beige hover:bg-beige hover:text-espresso-brown">Search</button>
           <button type="button" aria-label="Close search" className="p-2" onClick={() => { setUtilityOpen(null); utilityTriggerRef.current?.focus(); }}><X size={20} /></button>
         </div>
       </form>}
       {mobileOpen && (
-        <div id="mobile-navigation" className="motion-enter scrollbar-hide max-h-[calc(100dvh-6rem)] overflow-y-auto border-t border-[#20110c]/10 bg-white px-6 py-4 lg:hidden">
+        <div id="mobile-navigation" className="motion-enter scrollbar-hide max-h-[calc(100dvh-6rem)] overflow-y-auto border-t border-espresso-brown/10 bg-beige px-6 py-4 lg:hidden">
           {menuGroups.map((group) => <div key={group.id}>
-            <button type="button" onClick={(event) => { shopButtonRef.current = event.currentTarget; setActiveMenu((value) => value === group.id ? null : group.id); }} aria-expanded={activeMenu === group.id} aria-controls={`mobile-${group.id}-menu`} className="flex w-full items-center justify-between py-3 text-xs uppercase tracking-widest text-[#20110c]">{group.label}</button>
-            {activeMenu === group.id && <div id={`mobile-${group.id}-menu`} className="motion-enter mb-3 border-l border-[#d4c4b0] pl-4">{group.items.map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} className="flex items-center gap-4 py-2 text-[13px] uppercase tracking-wide text-[#4a2818]"><span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#eee3d2]"><CategoryVisual category={link} sizes="48px" /></span><span>{link.label}{link.comingSoon && <span className="mt-1 block text-[8px] text-[#765f4f]">Coming soon</span>}</span></Link>)}</div>}
+            <button type="button" onClick={(event) => { shopButtonRef.current = event.currentTarget; setActiveMenu((value) => value === group.id ? null : group.id); }} aria-expanded={activeMenu === group.id} aria-controls={`mobile-${group.id}-menu`} className="flex w-full items-center justify-between py-3 text-xs uppercase tracking-widest text-espresso-brown">{group.label}</button>
+            {activeMenu === group.id && <div id={`mobile-${group.id}-menu`} className="motion-enter mb-3 border-l border-espresso-brown/20 pl-4">{group.items.map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} className="flex items-center gap-4 py-2 text-[13px] uppercase tracking-wide text-espresso-brown"><span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-beige"><CategoryVisual category={link} sizes="48px" /></span><span>{link.label}{link.comingSoon && <span className="mt-1 block text-[8px] text-espresso-brown/65">Coming soon</span>}</span></Link>)}</div>}
           </div>)}
-          {links.map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} className="block py-3 text-xs uppercase tracking-widest text-[#4a2818]">{link.label}</Link>)}
+          {links.map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} className="block py-3 text-xs uppercase tracking-widest text-espresso-brown">{link.label}</Link>)}
         </div>
       )}
     </nav>

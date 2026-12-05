@@ -70,7 +70,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
     <section
       aria-label="Bean Leaf Brew highlights"
       aria-roledescription="carousel"
-      className="relative overflow-hidden bg-[#0F0705] pt-24"
+      className="relative overflow-hidden bg-espresso-brown pt-24"
     >
       <h1 className="sr-only">
         Bean Leaf Brew — Specialty Coffee Roasted in Whitefield, Bengaluru
@@ -139,7 +139,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
               );
             })}
           </div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#20110c]/50 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-espresso-brown/60 to-transparent" />
         </div>
 
         {showOverlay && (
@@ -158,7 +158,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
               {overlay.ctaLabel.trim() && overlay.ctaHref.trim() && (
                 <Link
                   href={overlay.ctaHref}
-                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#e4b97d] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-[#20110c] transition-colors hover:bg-[#f0cf9d] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-beige px-6 text-xs font-semibold uppercase tracking-[0.14em] text-espresso-brown transition-colors hover:bg-beige/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
                 >
                   {overlay.ctaLabel}
                 </Link>
@@ -170,7 +170,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
         {slideCount > 1 && (
           <div
             aria-label="Choose hero slide"
-            className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center rounded-full bg-[#20110c]/25 px-1 backdrop-blur-sm"
+            className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center rounded-full bg-espresso-brown/35 px-1 backdrop-blur-sm"
           >
             {hasVideo && (
               <button
@@ -178,11 +178,11 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
                 aria-label="Show video"
                 aria-pressed={currentSlide === 0}
                 onClick={() => setActiveSlide(0)}
-                className="flex h-7 w-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#e4b97d]"
+                className="flex h-7 w-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-lilac-light"
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                    currentSlide === 0 ? "bg-[#e4b97d]" : "bg-white/60 hover:bg-white"
+                    currentSlide === 0 ? "bg-beige" : "bg-white/60 hover:bg-white"
                   }`}
                 />
               </button>
@@ -196,12 +196,12 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
                   aria-label={`Show image ${index + 1}: ${image.alt}`}
                   aria-pressed={slideIndex === currentSlide}
                   onClick={() => setActiveSlide(slideIndex)}
-                  className="flex h-7 w-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#e4b97d]"
+                  className="flex h-7 w-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-lilac-light"
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full transition-colors ${
                       slideIndex === currentSlide
-                        ? "bg-[#e4b97d]"
+                          ? "bg-beige"
                         : "bg-white/60 hover:bg-white"
                     }`}
                   />

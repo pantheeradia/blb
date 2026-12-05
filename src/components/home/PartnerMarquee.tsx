@@ -9,7 +9,7 @@ export function PartnerMarquee() {
 
   
   return (
-    <section className="relative bg-white py-16 overflow-hidden">
+    <section className="relative overflow-hidden bg-beige py-16">
       <div className="max-w-7xl mx-auto px-6 mb-10">
         <div className="reveal-on-scroll text-center">
           <h2 className="font-serif text-3xl tracking-[-0.025em] text-espresso md:text-5xl">
@@ -20,8 +20,8 @@ export function PartnerMarquee() {
 
       <div className="relative overflow-hidden">
         {/* Fade masks for smooth edges */}
-        <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-cream to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-cream to-transparent z-10 pointer-events-none" />
+        <div className="pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-32 bg-gradient-to-r from-beige to-transparent" />
+        <div className="pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-32 bg-gradient-to-l from-beige to-transparent" />
 
         {/* Marquee container */}
         <div className="relative w-full">

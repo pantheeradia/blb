@@ -4,7 +4,7 @@ import { LoadingImage as Image } from "@/components/LoadingImage";
 
 export function BrandStory() {
   return (
-    <section className="relative overflow-hidden bg-[#1A0E08] py-12 sm:py-16">
+    <section className="relative overflow-hidden bg-beige py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-6 sm:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
           <div className="reveal-on-scroll relative">
@@ -20,20 +20,20 @@ export function BrandStory() {
           </div>
 
           <div className="reveal-on-scroll reveal-on-scroll-late">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#C9953C] mb-4">
+            <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-lilac">
               Our Story
             </p>
-            <h2 className="font-serif text-4xl md:text-5xl text-[#F7F0E6] leading-tight mb-6">
+            <h2 className="mb-6 font-serif text-4xl leading-tight text-espresso-brown md:text-5xl">
               Born in Whitefield,
               <br />
               Brewed with Purpose.
             </h2>
-            <p className="text-[#F7F0E6]/75 text-sm leading-relaxed mb-4">
+            <p className="mb-4 text-espresso-brown/85 text-sm leading-relaxed">
               We source directly from award-winning estates in Coorg and Chikmagalur,
               Karnataka — grown at elevations of 3,100 to 4,000 ft. Every batch is
               freshly profile-roasted in-house using state-of-the-art technology.
             </p>
-            <p className="text-[#F7F0E6]/75 text-sm leading-relaxed mb-8">
+            <p className="mb-8 text-espresso-brown/85 text-sm leading-relaxed">
               No middlemen. No stale stock. Just coffee that&apos;s honest and alive —
               packed immediately after roasting to lock in the aroma and freshness
               you deserve.
@@ -41,7 +41,7 @@ export function BrandStory() {
             <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
               <Link
                 href="/about"
-                className="text-xs uppercase tracking-widest text-[#C9953C] border-b border-[#C9953C] pb-0.5 hover:opacity-80 transition-opacity"
+                className="border-b border-lilac pb-0.5 text-xs uppercase tracking-widest text-lilac transition-opacity hover:opacity-80"
               >
                 Read our story
               </Link>
@@ -49,7 +49,7 @@ export function BrandStory() {
                 href="https://maps.app.goo.gl/zsyJCfKn49sZ2YTc8?g_st=iw"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border-b border-[#C9953C] pb-0.5 text-xs uppercase tracking-widest text-[#C9953C]"
+                className="inline-flex items-center gap-2 border-b border-lilac pb-0.5 text-xs uppercase tracking-widest text-lilac"
               >
                 <MapPin size={14} aria-hidden="true" />
                 Find BLB Near You
