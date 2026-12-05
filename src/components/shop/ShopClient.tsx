@@ -19,6 +19,7 @@ type SortValue = "featured" | "price-asc" | "price-desc" | "name-asc";
 
 interface Props {
   products: Product[];
+  categoryImages: Record<string, string>;
 }
 
 interface PaginationProps {
@@ -110,33 +111,22 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
   return debounced;
 }
 
-export function ShopClient({ products }: Props) {
+export function ShopClient({ products, categoryImages }: Props) {
   const searchParams = useSearchParams();
   const urlCategory = searchParams.get("category");
   const urlQuery = searchParams.get("q") ?? "";
   // Remount only on a new search term (a fresh query needs fresh filter/page
   // state). The category comes directly from the URL, so category navigation
   // doesn't remount the category rail or product grid.
-  return <ShopCatalog key={urlQuery} products={products} urlCategory={urlCategory} urlQuery={urlQuery} />;
+  return <ShopCatalog key={urlQuery} products={products} categoryImages={categoryImages} urlCategory={urlCategory} urlQuery={urlQuery} />;
 }
 
 const normalizeFilter = (value: string) => value.toLowerCase().replace(/[-_]/g, " ").replace(/\s+/g, " ").trim();
 
-function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory: string | null; urlQuery: string }) {
+function ShopCatalog({ products, categoryImages, urlCategory, urlQuery }: Props & { urlCategory: string | null; urlQuery: string }) {
   const router = useRouter();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const categoryRailRef = useRef<HTMLDivElement>(null);
-  const [categoryImages, setCategoryImages] = useState<Record<string, string>>({});
-
-  // Fetch per-category image overrides so the shop's category filter rail
-  // stays in sync with whatever image is set in the admin Category Images page.
-  useEffect(() => {
-    fetch("/api/category-images")
-      .then((res) => (res.ok ? res.json() : {}))
-      .then((data) => setCategoryImages(data ?? {}))
-      .catch(() => { /* static defaults still apply */ });
-  }, []);
-
   // Instant Premix is pulled out of the public shop entirely (still
   // manageable in admin for later) — filtered out before anything below
   // reads from `products`, so it can't appear in the category rail, the
@@ -346,14 +336,13 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
             <div ref={categoryRailRef} className="scrollbar-hide flex min-w-0 flex-1 snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-2 py-3 sm:gap-6">
               {categories.map((category) => {
                 const selected = effectiveCategory === category.value;
-                const baseVisual = STOREFRONT_CATEGORIES.find((item) => item.slug === category.value) ?? { slug: category.value, name: category.label, icon: "coffee" as const, comingSoon: false, image: category.value === "all" ? "/images/Roasted-Beans.avif" : undefined };
-                const visual = { ...baseVisual, image: categoryImages[baseVisual.slug] ?? baseVisual.image };
-                const image = visual.comingSoon ? undefined : shopProducts.find((product) => product.category === category.value && product.images.some(Boolean))?.images.find(Boolean);
+                const baseVisual = STOREFRONT_CATEGORIES.find((item) => item.slug === category.value) ?? { slug: category.value, name: category.label, icon: "coffee" as const, comingSoon: false };
+                const visual = { ...baseVisual, image: categoryImages[baseVisual.slug] };
                 return (
                   <button key={category.value} type="button" onClick={() => chooseCategory(category.value)} aria-pressed={selected}
                     className={cn("group flex w-36 shrink-0 snap-start flex-col items-center gap-4 rounded-lg text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8f5e3b]", selected ? "text-[#4a2818]" : "text-[#705b4c]")}>
                     <span className={cn("relative h-32 w-32 overflow-hidden rounded-full border border-[#dfcfbb] bg-[#eee3d2] transition-shadow", selected ? "ring-2 ring-[#8f5e3b] ring-offset-4 ring-offset-[#f3ece3]" : "group-hover:ring-1 group-hover:ring-[#b99b7d]")}>
-                      <CategoryVisual category={visual} image={image} sizes="128px" />
+                      <CategoryVisual category={visual} sizes="128px" />
                     </span>
                     <span className={cn("min-h-10 text-[13px] leading-5", selected ? "font-semibold" : "font-medium")}>{category.label}</span>
                   </button>

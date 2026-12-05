@@ -34,7 +34,7 @@ export default async function HomePage() {
       <CartDrawer />
       <main data-gentle-motion>
         <Hero config={heroConfig} />
-        <ShopByCategory products={catalog} />
+        <ShopByCategory />
         <FeaturedProducts products={bestsellers} />
         <BrandStory />
         <Testimonials />

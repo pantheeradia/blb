@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { getAllProducts } from "@/lib/products";
+import { getCategoryImageOverrides } from "@/lib/categoryImages";
 
 export const metadata = {
   title: "Shop coffee - Bean Leaf Brew",
@@ -30,7 +31,10 @@ function ShopSkeleton() {
 }
 
 export default async function ShopPage() {
-  const products = await getAllProducts();
+  const [products, categoryImages] = await Promise.all([
+    getAllProducts(),
+    getCategoryImageOverrides(),
+  ]);
 
   return (
     <>
@@ -38,7 +42,7 @@ export default async function ShopPage() {
       <CartDrawer />
       <main data-gentle-motion className="min-h-screen bg-white pt-24">
         <Suspense fallback={<ShopSkeleton />}>
-          <ShopClient products={products} />
+          <ShopClient products={products} categoryImages={categoryImages} />
         </Suspense>
       </main>
       <Footer />
