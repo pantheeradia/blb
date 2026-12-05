@@ -6,8 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDownUp, ChevronDown, ChevronLeft, ChevronRight, LoaderCircle, Search, X } from "lucide-react";
 import { type Product } from "@/types";
 import { ProductCard } from "./ProductCard";
-import { ProductGroupCard } from "./ProductGroupCard";
-import { groupProducts, type ProductGroup } from "@/lib/groupProducts";
 import { CATEGORIES } from "@/lib/categories";
 import { STOREFRONT_CATEGORIES } from "@/lib/storefrontCategories";
 import { INSTANT_PREMIX_CATEGORY } from "@/lib/instantPremixOptions";
@@ -101,10 +99,6 @@ function ShopPagination({
   );
 }
 
-function groupPrice(group: ProductGroup): number {
-  return Math.min(...group.variants.map((variant) => variant.sellingPrice));
-}
-
 function useDebouncedValue<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);
 
@@ -152,7 +146,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
   const categories = useMemo(() => [
     { label: "All products", value: "all" },
     ...STOREFRONT_CATEGORIES.map((category) => ({ label: category.name, value: category.slug })),
-    ...CATEGORIES.filter((category) => category.slug !== "hoyya-tea" && !STOREFRONT_CATEGORIES.some((item) => item.slug === category.slug)).map((category) => ({ label: category.name, value: category.slug })),
+    ...CATEGORIES.filter((category) => category.slug !== INSTANT_PREMIX_CATEGORY && category.slug !== "hoyya-tea" && !STOREFRONT_CATEGORIES.some((item) => item.slug === category.slug)).map((category) => ({ label: category.name, value: category.slug })),
   ], []);
 
   const active =
@@ -238,25 +232,13 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
     return result;
   }, [filteredProducts, sort]);
 
-  const instantPremixGroups = useMemo(() => {
-    const groups = groupProducts(sortedProducts);
-    if (sort === "price-asc") groups.sort((a, b) => groupPrice(a) - groupPrice(b));
-    if (sort === "price-desc") groups.sort((a, b) => groupPrice(b) - groupPrice(a));
-    if (sort === "name-asc") groups.sort((a, b) => a.groupTitle.localeCompare(b.groupTitle));
-    return groups;
-  }, [sort, sortedProducts]);
-
   const isCategoryEmpty = categoryProducts.length === 0;
   const upcomingCategory = STOREFRONT_CATEGORIES.find((category) => category.slug === effectiveCategory && category.comingSoon);
   const isSearchEmpty = sortedProducts.length === 0 && isSearching;
-  const totalItems = effectiveCategory === "instant-premix" ? instantPremixGroups.length : sortedProducts.length;
+  const totalItems = sortedProducts.length;
   const totalPages = Math.ceil(totalItems / PAGE_SIZE);
   const currentPage = Math.min(page, Math.max(totalPages, 1));
   const visibleProducts = sortedProducts.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
-  );
-  const visibleGroups = instantPremixGroups.slice(
     (currentPage - 1) * PAGE_SIZE,
     currentPage * PAGE_SIZE
   );
@@ -444,19 +426,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
             </div>
 
             <div id="catalog-grid" aria-busy={searchPending} className="scroll-mt-24">
-              {effectiveCategory === "instant-premix" && isCategoryEmpty ? (
-                <div className="relative min-h-[360px] overflow-hidden bg-[#20110c]">
-                  <div className="absolute inset-0 bg-[url('/images/Roasted-Beans.avif')] bg-cover bg-center opacity-35" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#20110c] via-[#20110c]/85 to-transparent" />
-                  <div className="relative z-10 max-w-xl px-8 py-20 text-[#fffaf2] sm:px-14">
-                    <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d7a35f]">Coming soon</p>
-                    <h3 className="font-serif text-4xl tracking-[-0.03em]">A quicker cup is brewing.</h3>
-                    <p className="mt-5 text-sm leading-7 text-[#fffaf2]/65">
-                      Our instant premix collection is being prepared. Check back soon for chai, coffee and malt blends.
-                    </p>
-                  </div>
-                </div>
-              ) : isCategoryEmpty && upcomingCategory ? (
+              {isCategoryEmpty && upcomingCategory ? (
                 <div className="rounded-xl border border-[#ddcbb5] bg-[#faf6ef] px-6 py-16 text-center">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9b6a3c]">Coming soon</p>
                   <h3 className="mt-4 font-serif text-3xl text-[#302016]">{upcomingCategory.name} is on its way.</h3>
@@ -477,12 +447,6 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
                     Show all products
                   </button>
                 </div>
-              ) : effectiveCategory === "instant-premix" ? (
-                <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-                  {visibleGroups.map((group) => (
-                    <ProductGroupCard key={group.groupKey} group={group} priority={false} />
-                  ))}
-                </div>
               ) : (
                 <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                   {visibleProducts.map((product) => (
@@ -497,7 +461,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
                 page={currentPage}
                 totalPages={totalPages}
                 totalItems={totalItems}
-                itemLabel={effectiveCategory === "instant-premix" ? "collections" : "products"}
+                itemLabel="products"
                 onPageChange={changePage}
               />
             )}
