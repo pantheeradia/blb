@@ -41,14 +41,11 @@ export function invalidateCategoryImagesCache(): void {
   revalidateTag(CATEGORY_IMAGES_CACHE_TAG, { expire: 0 });
 }
 
-/**
- * Return the storefront categories with per-category image overrides applied
- * from the DB. Falls back to the static image defined on each category.
- */
+/** Return storefront categories with only admin-configured images applied. */
 export async function getStorefrontCategories(): Promise<StorefrontCategory[]> {
   const overrides = await getCategoryImageOverrides();
   return STOREFRONT_CATEGORIES.map((category) => ({
     ...category,
-    image: overrides[category.slug] ?? category.image,
+    image: overrides[category.slug],
   }));
 }
