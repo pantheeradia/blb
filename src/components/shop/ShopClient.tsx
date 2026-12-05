@@ -176,7 +176,10 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
   }, [effectiveCategory, products]);
 
   const roastOptions = useMemo(() => {
-    const labels = new Map(ROAST_LEVELS.map((label) => [normalizeFilter(label), label]));
+    // Explicit <string, string> typing: without it, TS infers the value type
+    // from ROAST_LEVELS' literal union, which then rejects a plain string
+    // (e.g. a legacy/custom roast value not in that fixed list) below.
+    const labels = new Map<string, string>(ROAST_LEVELS.map((label) => [normalizeFilter(label), label]));
     for (const product of products) {
       for (const level of product.roast ?? []) {
         if (level.trim()) labels.set(normalizeFilter(level), labels.get(normalizeFilter(level)) ?? level.trim());
