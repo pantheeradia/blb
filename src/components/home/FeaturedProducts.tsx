@@ -13,10 +13,12 @@ interface Props {
 
 function ProductAction({ product }: { product: Product }) {
   const { addItem } = useCartStore();
+  const isComingSoon = Boolean(product.comingSoon);
   const needsOptions = requiresOptionSelection(product.category, product.weightOptions ?? [], product.brewingEquipmentOptions ?? []) || (product.options?.variants.length ?? 0) > 0;
   const actionClass = "flex min-h-11 w-full items-center justify-between rounded-full border border-[#38251a] bg-transparent px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#38251a] transition-colors hover:bg-[#38251a] hover:text-[#fffaf2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8f5e3b]";
-  const content = <><span>{!product.inStock ? "Sold out" : needsOptions ? "Choose options" : "Add to bag"}</span><span aria-hidden="true" className="ml-3 flex h-6 w-7 items-center justify-end border-l border-current/25"><Plus size={16} /></span></>;
+  const content = <><span>{isComingSoon ? "Coming soon" : !product.inStock ? "Sold out" : needsOptions ? "Choose options" : "Add to bag"}</span>{isComingSoon ? <span className="ml-3 border-l border-current/25 pl-3 text-[9px] tracking-[0.12em]">Soon</span> : <span aria-hidden="true" className="ml-3 flex h-6 w-7 items-center justify-end border-l border-current/25"><Plus size={16} /></span>}</>;
 
+  if (isComingSoon) return <button type="button" disabled className={`${actionClass} cursor-not-allowed border-[#cdbba7] bg-[#f7f0e7] text-[#705b4c] hover:bg-[#f7f0e7] hover:text-[#705b4c]`}>{content}</button>;
   if (!product.inStock) return <button type="button" disabled className={`${actionClass} cursor-not-allowed opacity-50`}>{content}</button>;
   if (needsOptions) {
     return <Link href={`/shop/${product.slug}`} aria-label={`Buy ${product.name} - choose options`} className={actionClass}>{content}</Link>;
@@ -27,7 +29,8 @@ function ProductAction({ product }: { product: Product }) {
 export function FeaturedProducts({ products }: Props) {
   if (products.length === 0) return null;
 
-  const slides = products.map((product) => ({
+  const orderedProducts = [...products].sort((a, b) => Number(Boolean(a.comingSoon)) - Number(Boolean(b.comingSoon)));
+  const slides = orderedProducts.map((product) => ({
     name: product.name,
     designation: product.categoryLabel ?? product.category.replaceAll("-", " "),
     quote: product.notes?.filter(Boolean).join(" · ") || product.shortDescription,
@@ -51,7 +54,7 @@ export function FeaturedProducts({ products }: Props) {
           </div>
           <Link href="/shop" className="inline-flex min-h-11 items-center gap-3 border-b border-[#9b8065] text-xs font-medium text-[#4d3826] transition-colors hover:text-[#8f5e3b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8f5e3b]">Explore the collection <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </header>
-        <CircularTestimonials key={products.map((product) => product.id).join(",")} testimonials={slides} autoplay={false} label="Bestseller" />
+        <CircularTestimonials key={orderedProducts.map((product) => product.id).join(",")} testimonials={slides} autoplay={false} label="Bestseller" />
       </div>
     </section>
   );

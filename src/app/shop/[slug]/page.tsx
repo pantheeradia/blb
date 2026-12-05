@@ -48,6 +48,11 @@ export default async function ProductPage({ params }: Props) {
                 {product.weight ? ` · ${product.weight}` : ""}
               </p>
               <h1 className="font-serif text-2xl md:text-4xl text-[#1A0E08] mb-3">{product.name}</h1>
+
+              <div className="mb-6">
+                <p className="text-sm text-[#4A2512] leading-relaxed">{product.description}</p>
+              </div>
+
               <div className="flex items-center gap-3 mb-6">
                 <span className="text-2xl font-medium text-[#1A0E08]">
                   {formatPriceDisplay(product.price, product.weightOptions ?? [])}
@@ -57,37 +62,36 @@ export default async function ProductPage({ params }: Props) {
                 )}
               </div>
 
-              {(product.notes || (product.roast && product.roast.length > 0) || product.blend) && (
-                <div className="bg-[#EAD9C8] p-5 mb-6 space-y-2">
-                  {product.blend && (
-                    <div className="flex justify-between text-xs">
-                      <span className="text-[#8B5E3C] uppercase tracking-wider">Blend</span>
-                      <span className="text-[#1A0E08]">{product.blend}</span>
-                    </div>
-                  )}
-                  {product.roast && product.roast.length > 0 && (
-                    <div className="flex justify-between text-xs">
-                      <span className="text-[#8B5E3C] uppercase tracking-wider">Roast</span>
-                      <span className="text-[#1A0E08]">{product.roast.join(" & ")}</span>
-                    </div>
-                  )}
-                  {product.notes && (
-                    <div className="flex justify-between text-xs">
-                      <span className="text-[#8B5E3C] uppercase tracking-wider">Notes</span>
-                      <span className="text-[#1A0E08]">{product.notes.join(" & ")}</span>
-                    </div>
-                  )}
-                </div>
-              )}
+              {(() => {
+                const roastLevels = Array.isArray(product.roast) ? product.roast : [];
+                if (!product.notes && roastLevels.length === 0 && !product.blend) return null;
+                return (
+                  <div className="bg-[#EAD9C8] p-5 mb-6 space-y-2">
+                    {product.blend && (
+                      <div className="flex justify-between text-xs">
+                        <span className="text-[#8B5E3C] uppercase tracking-wider">Blend</span>
+                        <span className="text-[#1A0E08]">{product.blend}</span>
+                      </div>
+                    )}
+                    {roastLevels.length > 0 && (
+                      <div className="flex justify-between text-xs">
+                        <span className="text-[#8B5E3C] uppercase tracking-wider">Roast</span>
+                        <span className="text-[#1A0E08]">{roastLevels.join(" & ")}</span>
+                      </div>
+                    )}
+                    {product.notes && (
+                      <div className="flex justify-between text-xs">
+                        <span className="text-[#8B5E3C] uppercase tracking-wider">Notes</span>
+                        <span className="text-[#1A0E08]">{product.notes.join(" & ")}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               <Suspense fallback={<div role="status" aria-busy="true" className="h-12 animate-pulse bg-[#ead9c8] motion-reduce:animate-none"><span className="sr-only">Loading product options...</span></div>}>
                 <ProductActions product={product} />
               </Suspense>
-
-              <div className="mt-8 pt-8 border-t border-[#D4C4B0]">
-                <h2 className="font-serif text-xl text-[#1A0E08] mb-3">About this product</h2>
-                <p className="text-sm text-[#4A2512] leading-relaxed">{product.description}</p>
-              </div>
 
               {product.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-6">

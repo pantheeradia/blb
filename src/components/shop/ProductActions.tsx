@@ -19,6 +19,7 @@ export function ProductActions({ product, initialVariant }: Props) {
   const { addItem } = useCartStore();
   const searchParams = useSearchParams();
 
+  const isComingSoon = Boolean(product.comingSoon);
   const isGroundCoffee = product.category === GROUND_COFFEE_CATEGORY;
   const isInstantPremix = product.category === INSTANT_PREMIX_CATEGORY;
   const weightOptions = isGroundCoffee ? product.weightOptions ?? [] : [];
@@ -44,7 +45,7 @@ export function ProductActions({ product, initialVariant }: Props) {
   const needsWeight = hasWeight && !selectedWeight;
   const needsEquipment = hasEquipment && !selectedEquipment;
   const needsVariant = hasVariants && !selectedVariant;
-  const canAdd = !needsWeight && !needsEquipment && !needsVariant;
+  const canAdd = !needsWeight && !needsEquipment && !needsVariant && !isComingSoon;
 
   function handleAdd() {
     if (!canAdd) return;
@@ -59,6 +60,19 @@ export function ProductActions({ product, initialVariant }: Props) {
 
   const selectCls =
     "w-full border border-[#D4C4B0] bg-[#FAFAF8] text-[#1A0E08] text-sm px-4 py-3 focus:outline-none focus:border-[#8B5E3C] transition-colors";
+
+  if (isComingSoon) {
+    return (
+      <div role="status" className="border-l-2 border-[#b28b61] bg-[#f7f0e7] px-5 py-4">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8f5e3b]">
+          Coming soon
+        </p>
+        <p className="mt-2 text-sm leading-6 text-[#705b4c]">
+          We&apos;re preparing this product for its first release. It isn&apos;t available to order yet.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

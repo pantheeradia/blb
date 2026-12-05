@@ -8,14 +8,19 @@ import { BrandStory } from "@/components/home/BrandStory";
 import { Testimonials } from "@/components/home/Testimonials";
 import { PartnerMarquee } from "@/components/home/PartnerMarquee";
 import { getAllProducts, getFeaturedProducts } from "@/lib/products";
+import { INSTANT_PREMIX_CATEGORY } from "@/lib/instantPremixOptions";
 import { DEFAULT_HERO_CONFIG, getHeroConfig } from "@/lib/hero";
 
 export default async function HomePage() {
-  const [featured, catalog, heroConfig] = await Promise.all([
+  const [allFeatured, allCatalog, heroConfig] = await Promise.all([
     getFeaturedProducts().catch(() => []),
     getAllProducts().catch(() => []),
     getHeroConfig().catch(() => DEFAULT_HERO_CONFIG),
   ]);
+  // Instant Premix is removed from the public shop entirely, so it should
+  // never surface on the homepage either (category rail or bestsellers).
+  const featured = allFeatured.filter((product) => product.category !== INSTANT_PREMIX_CATEGORY);
+  const catalog = allCatalog.filter((product) => product.category !== INSTANT_PREMIX_CATEGORY);
   const featuredIds = new Set(featured.map((product) => product.id));
   const additions = catalog
     .filter((product) => !featuredIds.has(product.id) && product.inStock && product.images.some(Boolean))

@@ -119,6 +119,8 @@ export const products = sqliteTable("products", {
   blend: text("blend"),
   featured: integer("featured", { mode: "boolean" }).notNull().default(false),
   visible: integer("visible", { mode: "boolean" }).notNull().default(true),
+  // When true, the product is shown as upcoming but cannot be added to cart.
+  comingSoon: integer("coming_soon", { mode: "boolean" }).notNull().default(false),
   ean: text("ean"),
   createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
   updatedAt: text("updated_at").notNull().default(sql`(datetime('now'))`),

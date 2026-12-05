@@ -32,8 +32,9 @@ export function ProductCard({ product, priority = false }: Props) {
   const needsVariantSelection =
     product.category === INSTANT_PREMIX_CATEGORY && instantPremixVariants.length > 0;
 
+  const isComingSoon = Boolean(product.comingSoon);
   const validImages = product.images.filter(Boolean);
-  const hasMultipleImages = validImages.length > 1;
+  const hasMultipleImages = !isComingSoon && validImages.length > 1;
   const currentImage = validImages[currentImageIndex] ?? null;
   const detailHref = "/shop/" + product.slug;
 
@@ -60,6 +61,25 @@ export function ProductCard({ product, priority = false }: Props) {
       }}
     >
       <div className="relative aspect-[5/5.35] overflow-hidden bg-[#e6d9ca]">
+        {isComingSoon ? (
+          <div aria-label={product.name} className="absolute inset-0 z-0">
+            {currentImage && !imageError ? (
+              <Image
+                src={currentImage}
+                alt={product.name}
+                fill
+                fetchPriority={priority ? "high" : "auto"}
+                className="object-cover opacity-[0.7]"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                onError={() => setImageError(true)}
+              />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center px-6 text-center text-xs text-[#887260]">
+                Product image unavailable
+              </span>
+            )}
+          </div>
+        ) : (
         <Link
           href={detailHref}
           aria-label={"View " + product.name}
@@ -81,8 +101,22 @@ export function ProductCard({ product, priority = false }: Props) {
             </span>
           )}
         </Link>
+        )}
 
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#27150e]/20 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+
+        {isComingSoon && (
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-end bg-gradient-to-t from-[#27150e]/65 via-[#27150e]/10 to-transparent p-4 sm:p-5">
+            <div className="border-l-2 border-[#d7a35f] pl-3">
+              <p className="text-[8px] font-semibold uppercase tracking-[0.2em] text-[#fffaf2]/75">
+                A new arrival
+              </p>
+              <p className="mt-1 font-serif text-lg leading-tight text-[#fffaf2]">
+                On its way
+              </p>
+            </div>
+          </div>
+        )}
 
         {hasMultipleImages && (
           <>
@@ -122,12 +156,16 @@ export function ProductCard({ product, priority = false }: Props) {
           </>
         )}
 
-        {product.regularPrice && (
+        {product.regularPrice && !isComingSoon && (
           <span className="absolute left-3 top-3 z-10 bg-[#aa7040] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-[#fffaf2]">
             Sale
           </span>
         )}
-        {!product.inStock && (
+        {isComingSoon ? (
+          <span className="absolute left-3 top-3 z-10 border border-[#fffaf2]/70 bg-[#fffaf2]/95 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-[#5b3821]">
+            Coming soon
+          </span>
+        ) : !product.inStock && (
           <span className="absolute right-3 top-3 z-10 bg-[#27150e] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-[#fffaf2]">
             Sold out
           </span>
@@ -140,14 +178,20 @@ export function ProductCard({ product, priority = false }: Props) {
           {product.weight ? " · " + product.weight : ""}
         </p>
 
-        <Link
-          href={detailHref}
-          className="mt-2 block focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#27150e]"
-        >
-          <h3 className="font-serif text-[1.55rem] leading-[1.05] tracking-[-0.025em] text-[#27150e] transition-colors duration-300 group-hover:text-[#7a4b30]">
+        {isComingSoon ? (
+          <h3 className="mt-2 font-serif text-[1.55rem] leading-[1.05] tracking-[-0.025em] text-[#27150e]">
             {product.name}
           </h3>
-        </Link>
+        ) : (
+          <Link
+            href={detailHref}
+            className="mt-2 block focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#27150e]"
+          >
+            <h3 className="font-serif text-[1.55rem] leading-[1.05] tracking-[-0.025em] text-[#27150e] transition-colors duration-300 group-hover:text-[#7a4b30]">
+              {product.name}
+            </h3>
+          </Link>
+        )}
 
         <p className="mt-2.5 line-clamp-2 text-xs leading-5 text-[#705b4c]">
           {product.shortDescription}
@@ -174,7 +218,15 @@ export function ProductCard({ product, priority = false }: Props) {
             </div>
           </div>
 
-          {!product.inStock ? (
+          {isComingSoon ? (
+            <button
+              type="button"
+              disabled
+              className="inline-flex min-h-10 cursor-not-allowed items-center border border-[#cdbba7] bg-[#f7f0e7] px-4 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#705b4c]"
+            >
+              Coming soon
+            </button>
+          ) : !product.inStock ? (
             <button
               type="button"
               disabled
