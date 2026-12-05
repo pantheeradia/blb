@@ -4,7 +4,15 @@ import { useState, useRef } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CATEGORIES, getCategory } from "@/lib/categories";
-import { GROUND_COFFEE_CATEGORY, BREWING_EQUIPMENT_CATALOG, parseWeightOptions, parseEquipmentOptions, type WeightOption } from "@/lib/productOptions";
+import {
+  GROUND_COFFEE_CATEGORY,
+  BREWING_EQUIPMENT_CATALOG,
+  ROAST_LEVELS,
+  parseWeightOptions,
+  parseEquipmentOptions,
+  parseRoastLevels,
+  type WeightOption,
+} from "@/lib/productOptions";
 import { INSTANT_PREMIX_CATEGORY, parseInstantPremixOptions, createInitialVariants, createEmptyVariant, type ProductType, type InstantPremixVariant } from "@/lib/instantPremixOptions";
 import { InstantPremixConfiguration } from "./InstantPremixConfiguration";
 
@@ -41,7 +49,8 @@ interface ProductFormData {
   shortDescription: string;
   description: string;
   weight: string;
-  roast: string;
+  // One or more roast levels (e.g. ["Medium", "Dark"]).
+  roast: string[];
   blend: string;
   ean: string;
   notes: string;
@@ -61,7 +70,7 @@ interface ProductFormData {
 
 const EMPTY_FORM: ProductFormData = {
   name: "", slug: "", category: CATEGORIES[0]?.slug ?? "", price: "", regularPrice: "",
-  shortDescription: "", description: "", weight: "", roast: "", blend: "", ean: "",
+  shortDescription: "", description: "", weight: "", roast: [], blend: "", ean: "",
   notes: "", tags: "", inStock: true, featured: false, visible: true, images: [],
   // New products default to offering all brewing equipment.
   weightOptions: [], brewingEquipmentOptions: [...BREWING_EQUIPMENT_CATALOG],
@@ -75,7 +84,7 @@ function toForm(p: DbProduct): ProductFormData {
     name: p.name, slug: p.slug, category: p.category,
     price: String(p.price), regularPrice: p.regularPrice ? String(p.regularPrice) : "",
     shortDescription: p.shortDescription, description: p.description,
-    weight: p.weight ?? "", roast: p.roast ?? "", blend: p.blend ?? "", ean: p.ean ?? "",
+    weight: p.weight ?? "", roast: parseRoastLevels(p.roast), blend: p.blend ?? "", ean: p.ean ?? "",
     notes: (JSON.parse(p.notes || "[]") as string[]).join(", "),
     tags: (JSON.parse(p.tags || "[]") as string[]).join(", "),
     inStock: Boolean(p.inStock), featured: Boolean(p.featured), visible: Boolean(p.visible),
@@ -237,6 +246,14 @@ function ProductModal({
   function removeWeightRow(idx: number) {
     setForm((f) => ({ ...f, weightOptions: f.weightOptions.filter((_, i) => i !== idx) }));
   }
+  function toggleRoast(value: string) {
+    setForm((f) => ({
+      ...f,
+      roast: f.roast.includes(value)
+        ? f.roast.filter((r) => r !== value)
+        : [...f.roast, value],
+    }));
+  }
   function toggleEquipment(value: string) {
     setForm((f) => ({
       ...f,
@@ -348,7 +365,7 @@ function ProductModal({
       // Clear fields the selected category does not use so stale coffee data
       // doesn't linger on e.g. merchandise products.
       weight: show.weight ? form.weight : "",
-      roast: show.roast ? form.roast : "",
+      roast: show.roast ? form.roast : [],
       blend: show.blend ? form.blend : "",
       notes: splitComma(show.notes ? form.notes : ""),
       tags: splitComma(form.tags),
@@ -446,12 +463,6 @@ function ProductModal({
                 <input className={inputCls} value={form.weight} onChange={(e) => set("weight", e.target.value)} placeholder="e.g. 250g" />
               </div>
             )}
-            {show.roast && (
-              <div>
-                <label className={labelCls}>Roast</label>
-                <input className={inputCls} value={form.roast} onChange={(e) => set("roast", e.target.value)} placeholder="e.g. Medium-Dark" />
-              </div>
-            )}
             {show.blend && (
               <div>
                 <label className={labelCls}>Blend</label>
@@ -463,6 +474,36 @@ function ProductModal({
               <input className={inputCls} value={form.ean} onChange={(e) => set("ean", e.target.value)} placeholder="e.g. 0745604911184" />
             </div>
           </div>
+
+          {show.roast && (
+            <div>
+              <label className={labelCls}>Roast Level (select all that apply)</label>
+              <div className="flex flex-wrap gap-2">
+                {ROAST_LEVELS.map((level) => {
+                  const checked = form.roast.includes(level);
+                  return (
+                    <button
+                      type="button"
+                      key={level}
+                      onClick={() => toggleRoast(level)}
+                      aria-pressed={checked}
+                      className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                        checked
+                          ? "bg-amber-600/20 border-amber-500 text-amber-200"
+                          : "bg-gray-800 border-gray-700 text-gray-400 hover:border-gray-500"
+                      }`}
+                    >
+                      <span className={`inline-block w-3 h-3 rounded-sm border ${checked ? "bg-amber-500 border-amber-500" : "border-gray-500"}`} />
+                      {level}
+                    </button>
+                  );
+                })}
+              </div>
+              {form.roast.length === 0 && (
+                <p className="text-amber-400/80 text-xs mt-1.5">No roast level selected — this won&apos;t be filterable or shown on the product.</p>
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             {show.notes && (
@@ -531,7 +572,7 @@ function ProductModal({
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className={labelCls + " mb-0"}>Brewing Equipment (shown as a dropdown on the product page)</label>
+                  <label className={labelCls + " mb-0"}>Brewing Equipment (select all that apply)</label>
                   <div className="flex items-center gap-2 text-xs">
                     <button type="button" onClick={() => setAllEquipment(true)} className="text-amber-400 hover:text-amber-300">Select all</button>
                     <span className="text-gray-600">·</span>

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { invalidateProductCache } from "@/lib/products";
 import { db } from "@/db/client";
 import { products } from "@/db/schema";
+import { serializeRoastLevels } from "@/lib/productOptions";
 import { eq } from "drizzle-orm";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -35,7 +36,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (body.shortDescription !== undefined) updates.shortDescription = body.shortDescription;
     if (body.description !== undefined) updates.description = body.description;
     if (body.weight !== undefined) updates.weight = body.weight || null;
-    if (body.roast !== undefined) updates.roast = body.roast || null;
+    if (body.roast !== undefined) updates.roast = Array.isArray(body.roast) ? serializeRoastLevels(body.roast) : (body.roast || null);
     if (body.blend !== undefined) updates.blend = body.blend || null;
     if (body.notes !== undefined) updates.notes = JSON.stringify(Array.isArray(body.notes) ? body.notes : []);
     if (body.tags !== undefined) updates.tags = JSON.stringify(Array.isArray(body.tags) ? body.tags : []);

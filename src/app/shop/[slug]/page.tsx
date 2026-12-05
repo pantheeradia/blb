@@ -57,7 +57,7 @@ export default async function ProductPage({ params }: Props) {
                 )}
               </div>
 
-              {(product.notes || product.roast || product.blend) && (
+              {(product.notes || (product.roast && product.roast.length > 0) || product.blend) && (
                 <div className="bg-[#EAD9C8] p-5 mb-6 space-y-2">
                   {product.blend && (
                     <div className="flex justify-between text-xs">
@@ -65,10 +65,10 @@ export default async function ProductPage({ params }: Props) {
                       <span className="text-[#1A0E08]">{product.blend}</span>
                     </div>
                   )}
-                  {product.roast && (
+                  {product.roast && product.roast.length > 0 && (
                     <div className="flex justify-between text-xs">
                       <span className="text-[#8B5E3C] uppercase tracking-wider">Roast</span>
-                      <span className="text-[#1A0E08]">{product.roast}</span>
+                      <span className="text-[#1A0E08]">{product.roast.join(" & ")}</span>
                     </div>
                   )}
                   {product.notes && (

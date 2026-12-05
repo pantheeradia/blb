@@ -10,6 +10,7 @@ import {
   BREWING_EQUIPMENT_CATALOG,
   parseWeightOptions,
   parseEquipmentOptions,
+  parseRoastLevels,
 } from "./productOptions";
 import { INSTANT_PREMIX_CATEGORY, parseInstantPremixOptions } from "./instantPremixOptions";
 
@@ -38,6 +39,7 @@ function toProduct(row: typeof productsTable.$inferSelect): Product {
   const options = isInstantPremix && row.options
     ? parseInstantPremixOptions(row.options)
     : undefined;
+  const roastLevels = showRoast ? parseRoastLevels(row.roast) : [];
   return {
     id: row.id,
     slug: row.slug,
@@ -59,7 +61,7 @@ function toProduct(row: typeof productsTable.$inferSelect): Product {
     // Only expose coffee-specific fields when the category allows them.
     weight: showWeight ? (row.weight ?? undefined) : undefined,
     notes: showNotes && row.notes ? (JSON.parse(row.notes) as string[]) : undefined,
-    roast: showRoast ? (row.roast ?? undefined) : undefined,
+    roast: roastLevels.length > 0 ? roastLevels : undefined,
     blend: showBlend ? (row.blend ?? undefined) : undefined,
     weightOptions: weightOptions.length > 0 ? weightOptions : undefined,
     brewingEquipmentOptions: brewingEquipmentOptions.length > 0 ? brewingEquipmentOptions : undefined,

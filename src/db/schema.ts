@@ -44,9 +44,9 @@ export const orderItems = sqliteTable("order_items", {
   productName: text("product_name").notNull(),
   price: real("price").notNull(),
   quantity: integer("quantity").notNull(),
-  // Customer-selected options (currently only used for ground coffee).
-  // `selectedWeight` records the chosen weight variant label; the variant's
-  // price is already reflected in `price`. `brewingEquipment` is informational.
+  // Customer-selected options (ground coffee only). `selectedWeight` records
+  // the chosen weight variant label; the variant's price is already
+  // reflected in `price`. `brewingEquipment` is informational.
   selectedWeight: text("selected_weight"),
   brewingEquipment: text("brewing_equipment"),
 }, (t) => ({
@@ -103,13 +103,18 @@ export const products = sqliteTable("products", {
   // Used for ground coffee: the selected variant's price overrides `price`.
   weightOptions: text("weight_options").notNull().default("[]"),
   // JSON array of selectable brewing-equipment option strings, e.g.
-  // ["French Press","Pour Over","Espresso"]. Used for ground coffee.
+  // ["French Press","Pour Over","Espresso"]. Used for ground coffee only
+  // (per the filter guide — Whole Beans shows Roast Level only).
   brewingEquipmentOptions: text("brewing_equipment_options").notNull().default("[]"),
   // JSON object with product type and variant configs for instant premix.
   // Structure: { "productType": "...", "variants": [...] }
   // Note: Migration 003 made this NOT NULL with default '{}'.
   options: text("options").notNull().default("{}"),
   notes: text("notes").notNull().default("[]"),
+  // One or more roast levels, JSON-encoded (e.g. '["Medium","Dark"]').
+  // A product can carry more than one level (e.g. South Indian Filter
+  // Coffee is both Medium and Dark). See lib/productOptions.ts for the
+  // canonical ROAST_LEVELS list and parse/serialize helpers.
   roast: text("roast"),
   blend: text("blend"),
   featured: integer("featured", { mode: "boolean" }).notNull().default(false),
