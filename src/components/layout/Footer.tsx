@@ -7,7 +7,14 @@ import {
 } from "@tabler/icons-react";
 import { STOREFRONT_CATEGORIES, collectionHref } from "@/lib/storefrontCategories";
 
-const shopLinks = STOREFRONT_CATEGORIES.map((category) => ({ label: category.name, href: collectionHref(category.slug) }));
+// Footer-only trims: drop Gifting/Merchandise from this list and shorten the
+// Liquid Coffee Concentrate label, without touching the shared category
+// names used elsewhere (nav dropdown, shop filters, etc).
+const FOOTER_SHOP_LABEL_OVERRIDES: Record<string, string> = {
+  "filter-coffee-decoction": "Liquid coffee",
+};
+const shopLinks = STOREFRONT_CATEGORIES.filter((category) => !["gifting", "merchandise-accessories"].includes(category.slug))
+  .map((category) => ({ label: FOOTER_SHOP_LABEL_OVERRIDES[category.slug] ?? category.name, href: collectionHref(category.slug) }));
 
 const companyLinks = [
   { label: "About Us", href: "/about" },
@@ -18,7 +25,7 @@ export function Footer() {
   return (
     <footer className="bg-[#1A0E08] text-[#F7F0E6]">
       <div className="mx-auto max-w-7xl px-6 py-12 sm:px-8 sm:py-14">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.25fr_1.4fr_0.75fr_1fr] lg:gap-12">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.15fr_1fr_0.85fr_1.1fr] lg:gap-12">
           <div>
             <Image
               src="/images/logo.png"
@@ -28,17 +35,18 @@ export function Footer() {
               quality={85}
               className="mb-5 h-32 w-32 object-contain"
             />
-            <p className="max-w-sm text-sm leading-6 text-[#F7F0E6]/75">
-              Small-batch coffee, roasted in Whitefield, Bengaluru.
-            </p>
             <div className="mt-7">
               <h3
                 id="footer-social-heading"
                 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d9eef1]"
               >
-                Leave Us a Review
+                Get In Touch
               </h3>
-              <div className="flex items-center gap-4 text-[#F7F0E6]/75">
+              {/* Each icon sits in a 44px tap target around a 28px icon, so
+                  the icon itself is visually indented ~8px from the box's
+                  edge. Pull the row left by that amount so the first icon
+                  lines up flush with the heading text above it. */}
+              <div className="-ml-2 flex items-center gap-2 text-[#F7F0E6]/75">
                 <a
                   href="https://www.instagram.com/beanleafbrew?dmpr=MXMyNHU4eGtsZzA2aA%3D%3D&utm_source=qr"
                   target="_blank"
@@ -74,7 +82,7 @@ export function Footer() {
             <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d9eef1]">
               Shop
             </h3>
-            <ul className="grid grid-cols-2 gap-x-5 gap-y-1">
+            <ul className="space-y-1">
               {shopLinks.map((link) => (
                 <li key={link.href}>
                   <Link
@@ -90,7 +98,7 @@ export function Footer() {
 
           <div>
             <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d9eef1]">
-              Explore
+              Useful Links
             </h3>
             <ul className="space-y-1">
               {companyLinks.map((link) => (
@@ -107,17 +115,11 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d9eef1]">
-              Get in touch
-            </h3>
             <p className="text-sm font-semibold text-[#F7F0E6]">Bean Leaf Brew Cafe</p>
             <p className="mt-2 text-sm leading-6 text-[#F7F0E6]/75">
               Bean Leaf Brew LLP
               <br />
               Prime square, Unit - 303, Third floor, Whitefield main road, Bangalore 560066 Karnataka India
-            </p>
-            <p className="mt-3 text-sm leading-6 text-[#F7F0E6]/65">
-              Cafe hours: 10 AM - 10 PM
             </p>
             <a
               href="tel:7618784038"
@@ -126,9 +128,6 @@ export function Footer() {
               Cafe: 7618784038
             </a>
             <div className="mt-4">
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#d9eef1]">
-                Website support
-              </p>
               <a
                 href="mailto:support@beanleafbrew.com"
                 className="block min-h-8 break-all text-sm text-[#F7F0E6]/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
