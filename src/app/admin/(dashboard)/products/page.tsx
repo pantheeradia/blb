@@ -3,7 +3,7 @@ import { products } from "@/db/schema";
 import { and, or, like, eq, desc, sql } from "drizzle-orm";
 import Image from "next/image";
 import Link from "next/link";
-import { AddProductButton, EditProductButton, DeleteProductButton, ToggleStockButton, ToggleVisibilityButton } from "./ProductActions";
+import { AddProductButton, EditProductButton, DeleteProductButton, ToggleStockButton, ToggleVisibilityButton, ToggleComingSoonButton } from "./ProductActions";
 import { SearchInput } from "../_components/SearchInput";
 import { Pagination } from "../_components/Pagination";
 import { CATEGORIES, getCategoryLabel } from "@/lib/categories";
@@ -176,6 +176,7 @@ export default async function ProductsPage({
                 <th className="text-left text-gray-400 text-xs uppercase tracking-wider px-5 py-3">Stock</th>
                 <th className="text-left text-gray-400 text-xs uppercase tracking-wider px-5 py-3">Visibility</th>
                 <th className="text-left text-gray-400 text-xs uppercase tracking-wider px-5 py-3">Featured</th>
+                <th className="text-left text-gray-400 text-xs uppercase tracking-wider px-5 py-3">Coming Soon</th>
                 <th className="text-left text-gray-400 text-xs uppercase tracking-wider px-5 py-3">Actions</th>
               </tr>
             </thead>
@@ -221,6 +222,9 @@ export default async function ProductsPage({
                       <span className={`text-xs px-2 py-0.5 rounded ${Boolean(product.featured) ? "bg-amber-900 text-amber-300" : "text-gray-600"}`}>
                         {Boolean(product.featured) ? "Featured" : "-"}
                       </span>
+                    </td>
+                    <td className="px-5 py-3">
+                      <ToggleComingSoonButton id={product.id} comingSoon={Boolean(product.comingSoon)} />
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">

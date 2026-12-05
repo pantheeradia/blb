@@ -10,6 +10,7 @@ import { ProductGroupCard } from "./ProductGroupCard";
 import { groupProducts, type ProductGroup } from "@/lib/groupProducts";
 import { CATEGORIES } from "@/lib/categories";
 import { STOREFRONT_CATEGORIES } from "@/lib/storefrontCategories";
+import { INSTANT_PREMIX_CATEGORY } from "@/lib/instantPremixOptions";
 import { BREWING_EQUIPMENT_CATALOG, ROAST_LEVELS } from "@/lib/productOptions";
 import { cn } from "@/lib/utils";
 
@@ -120,10 +121,8 @@ export function ShopClient({ products }: Props) {
   const urlCategory = searchParams.get("category");
   const urlQuery = searchParams.get("q") ?? "";
   // Remount only on a new search term (a fresh query needs fresh filter/page
-  // state). Category changes are handled by an effect inside ShopCatalog
-  // instead — remounting on every category click was destroying and
-  // recreating the whole subtree (category rail + product grid), which is
-  // why every circle's image flickered back to its loading placeholder.
+  // state). The category comes directly from the URL, so category navigation
+  // doesn't remount the category rail or product grid.
   return <ShopCatalog key={urlQuery} products={products} urlCategory={urlCategory} urlQuery={urlQuery} />;
 }
 
@@ -144,30 +143,23 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
       .catch(() => { /* static defaults still apply */ });
   }, []);
 
+  // Instant Premix is pulled out of the public shop entirely (still
+  // manageable in admin for later) — filtered out before anything below
+  // reads from `products`, so it can't appear in the category rail, the
+  // "All products" grid, or search results.
+  const shopProducts = useMemo(() => products.filter((product) => product.category !== INSTANT_PREMIX_CATEGORY), [products]);
+
   const categories = useMemo(() => [
     { label: "All products", value: "all" },
     ...STOREFRONT_CATEGORIES.map((category) => ({ label: category.name, value: category.slug })),
     ...CATEGORIES.filter((category) => category.slug !== "hoyya-tea" && !STOREFRONT_CATEGORIES.some((item) => item.slug === category.slug)).map((category) => ({ label: category.name, value: category.slug })),
   ], []);
 
-  const initialActive =
+  const active =
     urlCategory && categories.some((category) => category.value === urlCategory)
       ? urlCategory
       : "all";
 
-  const [active, setActive] = useState(initialActive);
-  // Keep `active` in sync with the URL's category param when it changes from
-  // outside this component's own clicks (e.g. a nav dropdown link to
-  // /shop?category=X while already on the shop page). Clicks on the rail
-  // itself already call setActive directly; this just mirrors external nav
-  // without forcing a full remount (see the key comment in ShopClient above).
-  useEffect(() => {
-    if (urlCategory && categories.some((category) => category.value === urlCategory)) {
-      setActive(urlCategory);
-    } else if (!urlCategory) {
-      setActive("all");
-    }
-  }, [urlCategory, categories]);
   const [selectedRoasts, setSelectedRoasts] = useState<string[]>([]);
   const [selectedEquipment, setSelectedEquipment] = useState<string[]>([]);
   const [query, setQuery] = useState(urlQuery);
@@ -183,31 +175,31 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
   const showEquipmentFilter = showFilters && effectiveCategory !== "whole-bean";
 
   const searchSuggestions = useMemo(
-    () => Array.from(new Set(products.map((product) => product.name))).slice(0, 12),
-    [products]
+    () => Array.from(new Set(shopProducts.map((product) => product.name))).slice(0, 12),
+    [shopProducts]
   );
 
   const categoryProducts = useMemo(() => {
-    if (effectiveCategory === "all") return products;
-    return products.filter((product) => product.category === effectiveCategory);
-  }, [effectiveCategory, products]);
+    if (effectiveCategory === "all") return shopProducts;
+    return shopProducts.filter((product) => product.category === effectiveCategory);
+  }, [effectiveCategory, shopProducts]);
 
   const roastOptions = useMemo(() => {
     // Explicit <string, string> typing: without it, TS infers the value type
     // from ROAST_LEVELS' literal union, which then rejects a plain string
     // (e.g. a legacy/custom roast value not in that fixed list) below.
     const labels = new Map<string, string>(ROAST_LEVELS.map((label) => [normalizeFilter(label), label]));
-    for (const product of products) {
+    for (const product of shopProducts) {
       for (const level of product.roast ?? []) {
         if (level.trim()) labels.set(normalizeFilter(level), labels.get(normalizeFilter(level)) ?? level.trim());
       }
     }
     return [...labels.entries()].map(([value, label]) => ({ value, label }));
-  }, [products]);
+  }, [shopProducts]);
   const equipmentOptions = useMemo(() => Array.from(new Set([
     ...BREWING_EQUIPMENT_CATALOG,
-    ...products.flatMap((product) => product.brewingEquipmentOptions ?? []),
-  ])), [products]);
+    ...shopProducts.flatMap((product) => product.brewingEquipmentOptions ?? []),
+  ])), [shopProducts]);
 
   const filteredProducts = useMemo(() => {
     const normalizedQuery = debouncedQuery.trim().toLocaleLowerCase();
@@ -235,9 +227,14 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
 
   const sortedProducts = useMemo(() => {
     const result = [...filteredProducts];
-    if (sort === "price-asc") result.sort((a, b) => a.price - b.price);
-    if (sort === "price-desc") result.sort((a, b) => b.price - a.price);
-    if (sort === "name-asc") result.sort((a, b) => a.name.localeCompare(b.name));
+    result.sort((a, b) => {
+      const comingSoonLast = Number(Boolean(a.comingSoon)) - Number(Boolean(b.comingSoon));
+      if (comingSoonLast !== 0) return comingSoonLast;
+      if (sort === "price-asc") return a.price - b.price;
+      if (sort === "price-desc") return b.price - a.price;
+      if (sort === "name-asc") return a.name.localeCompare(b.name);
+      return 0;
+    });
     return result;
   }, [filteredProducts, sort]);
 
@@ -267,7 +264,6 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
     categories.find((category) => category.value === effectiveCategory)?.label ?? "All products";
 
   const chooseCategory = (value: string) => {
-    setActive(value);
     setPage(1);
     router.replace(value === "all" ? "/shop#catalog" : `/shop?category=${encodeURIComponent(value)}#catalog`, { scroll: false });
   };
@@ -370,7 +366,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
                 const selected = effectiveCategory === category.value;
                 const baseVisual = STOREFRONT_CATEGORIES.find((item) => item.slug === category.value) ?? { slug: category.value, name: category.label, icon: "coffee" as const, comingSoon: false, image: category.value === "all" ? "/images/Roasted-Beans.avif" : undefined };
                 const visual = { ...baseVisual, image: categoryImages[baseVisual.slug] ?? baseVisual.image };
-                const image = visual.comingSoon ? undefined : products.find((product) => product.category === category.value && product.images.some(Boolean))?.images.find(Boolean);
+                const image = visual.comingSoon ? undefined : shopProducts.find((product) => product.category === category.value && product.images.some(Boolean))?.images.find(Boolean);
                 return (
                   <button key={category.value} type="button" onClick={() => chooseCategory(category.value)} aria-pressed={selected}
                     className={cn("group flex w-36 shrink-0 snap-start flex-col items-center gap-4 rounded-lg text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8f5e3b]", selected ? "text-[#4a2818]" : "text-[#705b4c]")}>

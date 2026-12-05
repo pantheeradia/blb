@@ -41,3 +41,4 @@ turso db shell <db-name> < scripts/migrations/001-add-product-visible.sql
 | 003 | `003-add-instant-premix-options.sql` | Add `options` to `products` (instant premix product type and variant configs) |
 | 005 | `005-seed-instant-premix-products.sql` | Seed 13 Instant Premix product variants (uses INSERT OR REPLACE for idempotency) |
 | 006 | `006-add-query-indexes.sql` | Add composite indexes for common order/product filters and pending-order cleanup |
+| 007 | `007-add-product-coming-soon.sql` | Add `coming_soon` column to `products` (locked/translucent preview before a product is purchasable) |

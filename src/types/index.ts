@@ -37,6 +37,9 @@ export interface Product {
   tags: string[];
   inStock: boolean;
   visible: boolean;
+  // When true, the product is shown in the shop but locked/translucent and
+  // cannot be purchased yet.
+  comingSoon?: boolean;
   weight?: string;
   notes?: string[];
   // One or more roast levels (e.g. ["Medium", "Dark"]) — a product can carry
