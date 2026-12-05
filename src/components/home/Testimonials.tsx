@@ -20,11 +20,11 @@ export function Testimonials() {
     <section
       id="testimonials"
       aria-labelledby="testimonials-heading"
-      className="relative scroll-mt-24 bg-espresso-brown py-14 sm:py-20"
+      className="relative scroll-mt-24 bg-[#d4d2e4] py-14 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
         <header className="mb-10 text-center sm:mb-14">
-          <h2 id="testimonials-heading" className="font-serif text-4xl leading-tight tracking-[-0.025em] text-beige sm:text-5xl">
+          <h2 id="testimonials-heading" className="font-serif text-4xl leading-tight tracking-[-0.025em] text-espresso-brown sm:text-5xl">
             Happy Customers
           </h2>
         </header>

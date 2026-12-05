@@ -11,7 +11,7 @@ export function PartnerMarquee() {
   return (
     <section className="relative overflow-hidden bg-beige py-16">
       <div className="max-w-7xl mx-auto px-6 mb-10">
-        <div className="reveal-on-scroll text-center">
+        <div className="text-center">
           <h2 className="font-serif text-3xl tracking-[-0.025em] text-espresso md:text-5xl">
             Our Partners
           </h2>

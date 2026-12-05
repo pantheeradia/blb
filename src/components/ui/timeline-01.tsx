@@ -77,18 +77,18 @@ const timelineData: TimelineItem[] = [
 ];
 
 const TimelineBlock01 = () => {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const [headingInView, setHeadingInView] = useState(false);
+  const storyLabelRef = useRef<HTMLParagraphElement>(null);
+  const [storyLabelInView, setStoryLabelInView] = useState(false);
 
   useEffect(() => {
-    const heading = headingRef.current;
-    if (!heading) return;
+    const storyLabel = storyLabelRef.current;
+    if (!storyLabel) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => setHeadingInView(entry.isIntersecting),
+      ([entry]) => setStoryLabelInView(entry.isIntersecting),
       { threshold: 0.2, rootMargin: "0px 0px -10% 0px" }
     );
-    observer.observe(heading);
+    observer.observe(storyLabel);
 
     return () => observer.disconnect();
   }, []);
@@ -97,12 +97,14 @@ const TimelineBlock01 = () => {
     <section className="overflow-hidden bg-white">
       <div className="mx-auto max-w-6xl px-6 sm:px-8">
         <header className="mx-auto max-w-4xl py-10 text-left sm:py-12 md:py-14">
-          <p className="inline-flex items-center rounded-full border border-[#d6c5af] bg-[#f7f1e8] px-5 py-2 font-serif text-lg text-[#4a2512]">
+          <p
+            ref={storyLabelRef}
+            className={`${storyLabelInView ? "story-heading-enter" : ""} inline-flex items-center rounded-full border border-[#d6c5af] bg-[#f7f1e8] px-5 py-2 font-serif text-lg font-bold text-[#4a2512]`}
+          >
             Our Story
           </p>
           <h1
-            ref={headingRef}
-            className={`${headingInView ? "story-heading-enter" : ""} mt-8 font-serif text-5xl font-normal leading-[1.05] tracking-[-0.035em] text-[#1A0E08] sm:text-6xl md:text-7xl lg:text-[6rem]`}
+            className="mt-8 font-serif text-5xl font-normal leading-[1.05] tracking-[-0.035em] text-[#1A0E08] sm:text-6xl md:text-7xl lg:text-[6rem]"
           >
             From 2023 to Today
           </h1>

@@ -89,7 +89,7 @@ export function NavClient({ categories }: { categories: StorefrontCategory[] }) 
 
   return (
     <nav ref={navRef} aria-label="Main navigation" data-gentle-motion
-      className="fixed inset-x-0 top-0 z-50 border-b border-espresso-brown/10 bg-beige shadow-[0_4px_24px_rgba(74,37,17,0.08)]"
+      className="fixed inset-x-0 top-0 z-50 border-b border-espresso-brown/10 bg-[#fff] shadow-[0_4px_24px_rgba(74,37,17,0.08)]"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           closeMenus();
@@ -113,7 +113,7 @@ export function NavClient({ categories }: { categories: StorefrontCategory[] }) 
               {group.label}
             </button>
             {activeMenu === group.id && (
-              <div id={`desktop-${group.id}-menu`} className={cn("motion-enter scrollbar-hide absolute top-full hidden max-h-[calc(100dvh-7rem)] w-[320px] max-w-[calc(100vw-3rem)] overflow-y-auto border border-espresso-brown/15 bg-beige shadow-[0_20px_35px_rgba(74,37,17,0.14)] lg:block", group.id === "shop" ? "-left-16" : "left-0")}>
+              <div id={`desktop-${group.id}-menu`} className={cn("motion-enter scrollbar-hide absolute top-full hidden max-h-[calc(100dvh-7rem)] w-[320px] max-w-[calc(100vw-3rem)] overflow-y-auto border border-espresso-brown/15 bg-[#fff] shadow-[0_20px_35px_rgba(74,37,17,0.14)] lg:block", group.id === "shop" ? "-left-16" : "left-0")}>
                 <div className="flex flex-col gap-1 p-2">
                   {group.items.map((link) => (
                     <Link
@@ -152,7 +152,7 @@ export function NavClient({ categories }: { categories: StorefrontCategory[] }) 
         </div>
       </form>}
       {mobileOpen && (
-        <div id="mobile-navigation" className="motion-enter scrollbar-hide max-h-[calc(100dvh-6rem)] overflow-y-auto border-t border-espresso-brown/10 bg-beige px-6 py-4 lg:hidden">
+        <div id="mobile-navigation" className="motion-enter scrollbar-hide max-h-[calc(100dvh-6rem)] overflow-y-auto border-t border-espresso-brown/10 bg-[#fff] px-6 py-4 lg:hidden">
           {menuGroups.map((group) => <div key={group.id}>
             <button type="button" onClick={(event) => { shopButtonRef.current = event.currentTarget; setActiveMenu((value) => value === group.id ? null : group.id); }} aria-expanded={activeMenu === group.id} aria-controls={`mobile-${group.id}-menu`} className="flex w-full items-center justify-between py-3 text-xs uppercase tracking-widest text-espresso-brown">{group.label}</button>
             {activeMenu === group.id && <div id={`mobile-${group.id}-menu`} className="motion-enter mb-3 border-l border-espresso-brown/20 pl-4">{group.items.map((link) => <Link key={link.href} href={link.href} onClick={closeMenus} className="flex items-center gap-4 py-2 text-[13px] uppercase tracking-wide text-espresso-brown"><span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-beige"><CategoryVisual category={link} sizes="48px" /></span><span>{link.label}{link.comingSoon && <span className="mt-1 block text-[8px] text-espresso-brown/65">Coming soon</span>}</span></Link>)}</div>}

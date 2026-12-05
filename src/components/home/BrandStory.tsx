@@ -7,7 +7,7 @@ export function BrandStory() {
     <section className="relative overflow-hidden bg-beige py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-6 sm:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
-          <div className="reveal-on-scroll relative">
+          <div className="relative">
             <div className="relative h-80 overflow-hidden rounded-xl md:h-[400px]">
               <Image
                 src="/images/hero-image.jpeg"
@@ -19,7 +19,7 @@ export function BrandStory() {
             </div>
           </div>
 
-          <div className="reveal-on-scroll reveal-on-scroll-late">
+          <div>
             <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-lilac">
               Our Story
             </p>
