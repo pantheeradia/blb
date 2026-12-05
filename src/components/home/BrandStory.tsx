@@ -45,7 +45,10 @@ export function BrandStory() {
               >
                 Read our story
               </Link>
-              <Link href="/contact#location"
+              <Link
+                href="https://maps.app.goo.gl/zsyJCfKn49sZ2YTc8?g_st=iw"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 border-b border-[#C9953C] pb-0.5 text-xs uppercase tracking-widest text-[#C9953C]"
               >
                 <MapPin size={14} aria-hidden="true" />

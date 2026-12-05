@@ -1,26 +1,42 @@
-.timeline::before {
-  content: "";
+.timeline {
+  position: relative;
+}
+
+.trackLine,
+.fillLine {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 18px;
-  width: 1px;
-  background: #c7b098;
+  width: 2px;
   transform: translateX(-50%);
 }
 
+.trackLine {
+  background: #e4d5c2;
+}
+
+.fillLine {
+  background: linear-gradient(180deg, #8b5e3c, #c9953c);
+  transform-origin: top;
+  will-change: transform;
+}
+
 @media (min-width: 1024px) {
-  .timeline::before { left: 50%; }
+  .trackLine,
+  .fillLine {
+    left: 50%;
+  }
 }
 
 .entry {
-  --image-offset: 36px;
-  --text-offset: -24px;
+  --image-offset: 56px;
+  --text-offset: -32px;
 }
 
 .entry[data-image-side="left"] {
-  --image-offset: -36px;
-  --text-offset: 24px;
+  --image-offset: -56px;
+  --text-offset: 32px;
 }
 
 .text,
@@ -30,7 +46,10 @@
 
 .marker {
   transition: background-color 800ms ease-in-out, color 800ms ease-in-out,
-    transform 800ms ease-in-out;
+    transform 800ms ease-in-out !important;
+  /* !important needed to beat the site-wide prefers-reduced-motion rule
+     (globals.css forces transition-duration: 0.01ms !important on *),
+     since this marker highlight is part of the scroll-driven story, not chrome. */
 }
 
 .entry[data-reveal="visible"] .marker {
@@ -44,31 +63,34 @@
 }
 
 .entry[data-reveal="visible"] .text {
-  animation: revealText 900ms ease-in-out both;
+  /* !important needed to beat the site-wide prefers-reduced-motion rule
+     (globals.css forces animation-duration: 0.01ms !important on *) —
+     this scroll reveal is the point of the section, so it always plays. */
+  animation: revealText 950ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
 .entry[data-reveal="visible"] .image {
-  animation: revealImage 1000ms ease-in-out 100ms both;
+  animation: revealImage 1050ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both !important;
 }
 
 @keyframes revealText {
-  from { opacity: 0; transform: translate(var(--text-offset), 18px); }
+  from { opacity: 0; transform: translate(var(--text-offset), 28px); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes revealImage {
-  from { opacity: 0; transform: translate(var(--image-offset), 24px) scale(0.97); }
+  from { opacity: 0; transform: translate(var(--image-offset), 32px) scale(0.95); }
   to { opacity: 1; transform: none; }
 }
 
 .entry[data-reveal="pending"] .text {
   opacity: 0;
-  transform: translate(var(--text-offset), 18px);
+  transform: translate(var(--text-offset), 28px);
 }
 
 .entry[data-reveal="pending"] .image {
   opacity: 0;
-  transform: translate(var(--image-offset), 24px) scale(0.97);
+  transform: translate(var(--image-offset), 32px) scale(0.95);
 }
 
 .entry:focus-within .text,
@@ -89,13 +111,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .timeline[data-motion="system"] .entry .text,
-  .timeline[data-motion="system"] .entry .image,
-  .timeline[data-motion="system"] .entry .marker {
-    opacity: 1;
-    transform: none;
-    transition: none;
-    animation: none;
-  }
-}
+/* Intentionally no prefers-reduced-motion override here: the timeline's
+   scroll reveal and progress-fill line are the main feature of this
+   section, not decorative chrome, so they always play. */

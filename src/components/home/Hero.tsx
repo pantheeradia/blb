@@ -81,7 +81,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
       <h1 className="sr-only">
         Bean Leaf Brew — Specialty Coffee Roasted in Whitefield, Bengaluru
       </h1>
-      <div className="relative min-h-[400px] sm:min-h-[440px] md:h-[60dvh] md:min-h-[460px] md:max-h-[640px]">
+      <div className="relative min-h-[440px] sm:min-h-[480px] md:h-[66dvh] md:min-h-[520px] md:max-h-[700px]">
         <div className="absolute inset-0">
           <div
             className="absolute inset-0 flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none"
