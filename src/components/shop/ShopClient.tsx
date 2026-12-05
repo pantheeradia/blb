@@ -119,7 +119,12 @@ export function ShopClient({ products }: Props) {
   const searchParams = useSearchParams();
   const urlCategory = searchParams.get("category");
   const urlQuery = searchParams.get("q") ?? "";
-  return <ShopCatalog key={JSON.stringify([urlCategory, urlQuery])} products={products} urlCategory={urlCategory} urlQuery={urlQuery} />;
+  // Remount only on a new search term (a fresh query needs fresh filter/page
+  // state). Category changes are handled by an effect inside ShopCatalog
+  // instead — remounting on every category click was destroying and
+  // recreating the whole subtree (category rail + product grid), which is
+  // why every circle's image flickered back to its loading placeholder.
+  return <ShopCatalog key={urlQuery} products={products} urlCategory={urlCategory} urlQuery={urlQuery} />;
 }
 
 const normalizeFilter = (value: string) => value.toLowerCase().replace(/[-_]/g, " ").replace(/\s+/g, " ").trim();
@@ -151,6 +156,18 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
       : "all";
 
   const [active, setActive] = useState(initialActive);
+  // Keep `active` in sync with the URL's category param when it changes from
+  // outside this component's own clicks (e.g. a nav dropdown link to
+  // /shop?category=X while already on the shop page). Clicks on the rail
+  // itself already call setActive directly; this just mirrors external nav
+  // without forcing a full remount (see the key comment in ShopClient above).
+  useEffect(() => {
+    if (urlCategory && categories.some((category) => category.value === urlCategory)) {
+      setActive(urlCategory);
+    } else if (!urlCategory) {
+      setActive("all");
+    }
+  }, [urlCategory, categories]);
   const [selectedRoasts, setSelectedRoasts] = useState<string[]>([]);
   const [selectedEquipment, setSelectedEquipment] = useState<string[]>([]);
   const [query, setQuery] = useState(urlQuery);
