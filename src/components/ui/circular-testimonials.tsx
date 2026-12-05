@@ -60,7 +60,7 @@ export function CircularTestimonials({ testimonials, autoplay = true, label = "T
   const count = testimonials.length;
   const selected = count ? activeIndex % count : 0;
   const active = testimonials[selected];
-  const gap = Math.min(68, containerWidth * 0.14);
+  const gap = Math.min(140, containerWidth * 0.32);
 
   const navigate = useCallback((direction: number, manual = true) => {
     if (count < 2 || animatingRef.current) return;
@@ -153,7 +153,7 @@ export function CircularTestimonials({ testimonials, autoplay = true, label = "T
                 aria-hidden={!isActive}
                 ref={(node) => { cardRefs.current[index] = node; }}
                 style={cardPosition(index, selected, count, gap)}
-                className="pointer-events-none absolute left-[8%] top-[8%] aspect-square w-[84%] overflow-hidden rounded-2xl bg-[#e9dfd1] shadow-[0_12px_32px_-12px_rgba(56,37,26,0.3)]"
+                className="pointer-events-none absolute left-[11%] top-[11%] aspect-square w-[78%] overflow-hidden rounded-2xl bg-[#e9dfd1] shadow-[0_12px_32px_-12px_rgba(56,37,26,0.3)]"
               >
                 {testimonial.src ? <Image src={testimonial.src} alt={isActive ? testimonial.name : ""} fill sizes="(max-width: 767px) 75vw, 420px" unoptimized={testimonial.src.startsWith("https://images.unsplash.com/")} className="object-cover" /> : <span className="flex h-full items-center justify-center"><Bean size={48} className="text-[#9b8065]" /></span>}
               </div>

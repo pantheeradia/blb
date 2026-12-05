@@ -623,10 +623,10 @@ button:not(:disabled) {
     transform: none;
   }
 
+  /* Keep the partner marquee scrolling even when the OS/browser prefers
+     reduced motion — it's decorative, continuous, and pausable on hover. */
   .animate-marquee {
-    animation: none;
-    justify-content: center;
-    flex-wrap: wrap;
+    animation: marquee 20s linear infinite !important;
   }
 }
 

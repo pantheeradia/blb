@@ -1,17 +1,15 @@
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
-import { AboutStoryScroll } from "./AboutStoryScroll";
+import TimelineBlock01 from "@/components/ui/timeline-01";
 
 export default function AboutContent() {
   return (
     <>
       <Nav />
       <CartDrawer />
-      <main
-        className="about-story min-h-screen bg-white text-[#1A0E08]"
-      >
-        <AboutStoryScroll />
+      <main data-gentle-motion className="min-h-screen bg-white pt-24 text-[#1A0E08]">
+        <TimelineBlock01 />
       </main>
       <Footer />
     </>

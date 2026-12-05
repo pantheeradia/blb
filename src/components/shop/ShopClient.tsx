@@ -128,6 +128,16 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
   const router = useRouter();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const categoryRailRef = useRef<HTMLDivElement>(null);
+  const [categoryImages, setCategoryImages] = useState<Record<string, string>>({});
+
+  // Fetch per-category image overrides so the shop's category filter rail
+  // stays in sync with whatever image is set in the admin Category Images page.
+  useEffect(() => {
+    fetch("/api/category-images")
+      .then((res) => (res.ok ? res.json() : {}))
+      .then((data) => setCategoryImages(data ?? {}))
+      .catch(() => { /* static defaults still apply */ });
+  }, []);
 
   const categories = useMemo(() => [
     { label: "All products", value: "all" },
@@ -150,6 +160,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
   const searchPending = query !== debouncedQuery;
   const isSearching = debouncedQuery.trim().length > 0;
   const effectiveCategory = isSearching ? "all" : active;
+  const showFilters = !effectiveCategory.startsWith("hoyya-");
 
   const searchSuggestions = useMemo(
     () => Array.from(new Set(products.map((product) => product.name))).slice(0, 12),
@@ -176,8 +187,8 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
   const filteredProducts = useMemo(() => {
     const normalizedQuery = debouncedQuery.trim().toLocaleLowerCase();
     return categoryProducts.filter((product) => {
-      if (selectedRoasts.length && !selectedRoasts.includes(normalizeFilter(product.roast ?? ""))) return false;
-      if (selectedEquipment.length && !selectedEquipment.some((equipment) => product.brewingEquipmentOptions?.includes(equipment))) return false;
+      if (showFilters && selectedRoasts.length && !selectedRoasts.includes(normalizeFilter(product.roast ?? ""))) return false;
+      if (showFilters && selectedEquipment.length && !selectedEquipment.some((equipment) => product.brewingEquipmentOptions?.includes(equipment))) return false;
       if (!normalizedQuery) return true;
       return [
         product.name,
@@ -195,7 +206,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
         .filter((value): value is string => Boolean(value))
         .some((value) => value.toLocaleLowerCase().includes(normalizedQuery));
     });
-  }, [categoryProducts, debouncedQuery, selectedRoasts, selectedEquipment]);
+  }, [categoryProducts, debouncedQuery, selectedRoasts, selectedEquipment, showFilters]);
 
   const sortedProducts = useMemo(() => {
     const result = [...filteredProducts];
@@ -332,7 +343,8 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
             <div ref={categoryRailRef} className="scrollbar-hide flex min-w-0 flex-1 snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-2 py-3 sm:gap-6">
               {categories.map((category) => {
                 const selected = effectiveCategory === category.value;
-                const visual = STOREFRONT_CATEGORIES.find((item) => item.slug === category.value) ?? { slug: category.value, name: category.label, icon: "coffee" as const, comingSoon: false, image: category.value === "all" ? "/images/Roasted-Beans.avif" : undefined };
+                const baseVisual = STOREFRONT_CATEGORIES.find((item) => item.slug === category.value) ?? { slug: category.value, name: category.label, icon: "coffee" as const, comingSoon: false, image: category.value === "all" ? "/images/Roasted-Beans.avif" : undefined };
+                const visual = { ...baseVisual, image: categoryImages[baseVisual.slug] ?? baseVisual.image };
                 const image = visual.comingSoon ? undefined : products.find((product) => product.category === category.value && product.images.some(Boolean))?.images.find(Boolean);
                 return (
                   <button key={category.value} type="button" onClick={() => chooseCategory(category.value)} aria-pressed={selected}
@@ -356,25 +368,29 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
           </div>
         </nav>
 
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
-          <button type="button" aria-expanded={mobileFiltersOpen} aria-controls="product-filters" onClick={() => setMobileFiltersOpen((open) => !open)} className="flex items-center justify-between border-y border-[#d2c0ac] py-4 text-xs font-semibold uppercase tracking-widest text-[#27150e] lg:hidden">Filters ({selectedRoasts.length + selectedEquipment.length})<ChevronDown size={16} /></button>
-          <aside id="product-filters" aria-label="Product filters" className={cn("border-y border-[#d2c0ac] lg:block lg:border-y-0 lg:border-r lg:pr-6", !mobileFiltersOpen && "hidden")}>
-            <div className="flex items-center justify-between gap-3 py-4">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-[#27150e]">Filters</h3>
-              {(selectedRoasts.length > 0 || selectedEquipment.length > 0) && <button type="button" className="text-xs text-[#8f5e3b] underline underline-offset-4" onClick={() => { setSelectedRoasts([]); setSelectedEquipment([]); setPage(1); }}>Clear all</button>}
-            </div>
-            {[
-              { title: "Roast level", options: roastOptions, selected: selectedRoasts, update: setSelectedRoasts },
-              { title: "Brewing equipment", options: equipmentOptions.map((label) => ({ value: label, label })), selected: selectedEquipment, update: setSelectedEquipment },
-            ].map((filter) => (
-              <details key={filter.title} open className="group border-t border-[#d2c0ac] py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#27150e] [&::-webkit-details-marker]:hidden">{filter.title}<ChevronDown size={15} className="transition-transform group-open:rotate-180" /></summary>
-                <div className="mt-5 grid gap-3.5">
-                  {filter.options.map((option) => <label key={option.value} className="flex cursor-pointer items-center gap-3 text-sm text-[#4a2818]"><input type="checkbox" checked={filter.selected.includes(option.value)} onChange={() => { filter.update((current) => current.includes(option.value) ? current.filter((value) => value !== option.value) : [...current, option.value]); setPage(1); }} className="h-4 w-4 shrink-0 accent-[#4a2818]" />{option.label}</label>)}
+        <div className={cn("mt-6 grid items-start gap-6", showFilters && "lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8")}>
+          {showFilters && (
+            <>
+              <button type="button" aria-expanded={mobileFiltersOpen} aria-controls="product-filters" onClick={() => setMobileFiltersOpen((open) => !open)} className="flex items-center justify-between border-y border-[#d2c0ac] py-4 text-xs font-semibold uppercase tracking-widest text-[#27150e] lg:hidden">Filters ({selectedRoasts.length + selectedEquipment.length})<ChevronDown size={16} /></button>
+              <aside id="product-filters" aria-label="Product filters" className={cn("border-y border-[#d2c0ac] lg:block lg:border-y-0 lg:border-r lg:pr-6", !mobileFiltersOpen && "hidden")}>
+                <div className="flex items-center justify-between gap-3 py-4">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-[#27150e]">Filters</h3>
+                  {(selectedRoasts.length > 0 || selectedEquipment.length > 0) && <button type="button" className="text-xs text-[#8f5e3b] underline underline-offset-4" onClick={() => { setSelectedRoasts([]); setSelectedEquipment([]); setPage(1); }}>Clear all</button>}
                 </div>
-              </details>
-            ))}
-          </aside>
+                {[
+                  { title: "Roast level", options: roastOptions, selected: selectedRoasts, update: setSelectedRoasts },
+                  { title: "Brewing equipment", options: equipmentOptions.map((label) => ({ value: label, label })), selected: selectedEquipment, update: setSelectedEquipment },
+                ].map((filter) => (
+                  <details key={filter.title} open className="group border-t border-[#d2c0ac] py-5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#27150e] [&::-webkit-details-marker]:hidden">{filter.title}<ChevronDown size={15} className="transition-transform group-open:rotate-180" /></summary>
+                    <div className="mt-5 grid gap-3.5">
+                      {filter.options.map((option) => <label key={option.value} className="flex cursor-pointer items-center gap-3 text-sm text-[#4a2818]"><input type="checkbox" checked={filter.selected.includes(option.value)} onChange={() => { filter.update((current) => current.includes(option.value) ? current.filter((value) => value !== option.value) : [...current, option.value]); setPage(1); }} className="h-4 w-4 shrink-0 accent-[#4a2818]" />{option.label}</label>)}
+                    </div>
+                  </details>
+                ))}
+              </aside>
+            </>
+          )}
           <div className="min-w-0">
             <div className="mb-6 flex flex-col gap-3 border-b border-[#d2c0ac] pb-4 sm:min-h-14 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-[#705b4c]" aria-live="polite">
