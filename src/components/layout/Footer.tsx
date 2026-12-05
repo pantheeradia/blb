@@ -23,7 +23,7 @@ const companyLinks = [
 
 export function Footer() {
   return (
-    <footer className="bg-[#1A0E08] text-[#F7F0E6]">
+    <footer className="bg-espresso-brown text-beige">
       <div className="mx-auto max-w-7xl px-6 py-12 sm:px-8 sm:py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.15fr_1fr_0.85fr_1.1fr] lg:gap-12">
           <div>
@@ -38,7 +38,7 @@ export function Footer() {
             <div className="mt-7">
               <h3
                 id="footer-social-heading"
-                className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d9eef1]"
+                className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-lilac-light"
               >
                 Get In Touch
               </h3>
@@ -46,13 +46,13 @@ export function Footer() {
                   the icon itself is visually indented ~8px from the box's
                   edge. Pull the row left by that amount so the first icon
                   lines up flush with the heading text above it. */}
-              <div className="-ml-2 flex items-center gap-2 text-[#F7F0E6]/75">
+              <div className="-ml-2 flex items-center gap-2 text-beige/75">
                 <a
                   href="https://www.instagram.com/beanleafbrew?dmpr=MXMyNHU4eGtsZzA2aA%3D%3D&utm_source=qr"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
                 >
                   <IconBrandInstagram aria-hidden="true" className="h-7 w-7" />
                 </a>
@@ -61,7 +61,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
                 >
                   <IconBrandLinkedin aria-hidden="true" className="h-7 w-7" />
                 </a>
@@ -70,7 +70,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="YouTube"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
                 >
                   <IconBrandYoutube aria-hidden="true" className="h-7 w-7" />
                 </a>
@@ -79,7 +79,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d9eef1]">
+            <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-lilac-light">
               Shop
             </h3>
             <ul className="space-y-1">
@@ -87,7 +87,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-8 items-center text-sm text-[#F7F0E6]/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
+                    className="inline-flex min-h-8 items-center text-sm text-beige/75 transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
                   >
                     {link.label}
                   </Link>
@@ -97,7 +97,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d9eef1]">
+            <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-lilac-light">
               Useful Links
             </h3>
             <ul className="space-y-1">
@@ -105,7 +105,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-8 items-center text-sm text-[#F7F0E6]/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
+                    className="inline-flex min-h-8 items-center text-sm text-beige/75 transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
                   >
                     {link.label}
                   </Link>
@@ -115,34 +115,34 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-[#F7F0E6]">Bean Leaf Brew Cafe</p>
-            <p className="mt-2 text-sm leading-6 text-[#F7F0E6]/75">
+            <p className="text-sm font-semibold text-beige">Bean Leaf Brew Cafe</p>
+            <p className="mt-2 text-sm leading-6 text-beige/75">
               Bean Leaf Brew LLP
               <br />
               Prime square, Unit - 303, Third floor, Whitefield main road, Bangalore 560066 Karnataka India
             </p>
             <a
               href="tel:7618784038"
-              className="mt-1 inline-flex min-h-8 items-center text-sm text-[#F7F0E6]/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
+              className="mt-1 inline-flex min-h-8 items-center text-sm text-beige/75 transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
             >
               Cafe: 7618784038
             </a>
             <div className="mt-4">
               <a
                 href="mailto:support@beanleafbrew.com"
-                className="block min-h-8 break-all text-sm text-[#F7F0E6]/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
+                className="block min-h-8 break-all text-sm text-beige/75 transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
               >
                 support@beanleafbrew.com
               </a>
               <a
                 href="tel:+917022076555"
-                className="block min-h-8 text-sm text-[#F7F0E6]/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
+                className="block min-h-8 text-sm text-beige/75 transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
               >
                 +91 70220 76555
               </a>
               <a
                 href="tel:+918123273344"
-                className="block min-h-8 text-sm text-[#F7F0E6]/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9eef1]"
+                className="block min-h-8 text-sm text-beige/75 transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
               >
                 +91 81232 73344
               </a>
@@ -150,7 +150,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-5 text-xs text-[#F7F0E6]/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-beige/15 pt-5 text-xs text-beige/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Bean Leaf Brew LLP. All rights reserved.</p>
           <p>Roasted with care in Bengaluru.</p>
         </div>

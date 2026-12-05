@@ -1,7 +1,7 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Timeline, { type TimelineItem } from "@/components/ui/timeline-01-utils/timeline";
-import { Badge } from "@/components/ui/badge";
 
 const timelineData: TimelineItem[] = [
   {
@@ -77,27 +77,39 @@ const timelineData: TimelineItem[] = [
 ];
 
 const TimelineBlock01 = () => {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const [headingInView, setHeadingInView] = useState(false);
+
+  useEffect(() => {
+    const heading = headingRef.current;
+    if (!heading) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setHeadingInView(entry.isIntersecting),
+      { threshold: 0.2, rootMargin: "0px 0px -10% 0px" }
+    );
+    observer.observe(heading);
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section className="overflow-hidden bg-white">
       <div className="mx-auto max-w-6xl px-6 sm:px-8">
-        <div className="border-x border-b border-[#D4C4B0] px-6 py-8 sm:px-8 md:py-10">
-          <div className="max-w-2xl space-y-4">
-            <Badge
-              variant="outline"
-              className="rounded-full border-[#D4C4B0] bg-[#F7F0E6] px-3 py-1 font-normal text-[#4A2512]"
-            >
-              Our Story
-            </Badge>
-            <div className="space-y-3">
-              <h1 className="font-serif text-3xl tracking-tight text-[#1A0E08] md:text-4xl lg:text-5xl">
-                From 2023 to Today
-              </h1>
-              <p className="text-base leading-relaxed text-[#4A2512]/75 md:text-lg">
-                A journey of passion, growth and innovation.
-              </p>
-            </div>
-          </div>
-        </div>
+        <header className="mx-auto max-w-4xl py-10 text-left sm:py-12 md:py-14">
+          <p className="inline-flex items-center rounded-full border border-[#d6c5af] bg-[#f7f1e8] px-5 py-2 font-serif text-lg text-[#4a2512]">
+            Our Story
+          </p>
+          <h1
+            ref={headingRef}
+            className={`${headingInView ? "story-heading-enter" : ""} mt-8 font-serif text-5xl font-normal leading-[1.05] tracking-[-0.035em] text-[#1A0E08] sm:text-6xl md:text-7xl lg:text-[6rem]`}
+          >
+            From 2023 to Today
+          </h1>
+          <p className="mt-5 font-serif text-xl leading-relaxed text-[#4A2512]/75 sm:text-2xl md:text-[2rem]">
+            A journey of passion, growth and innovation.
+          </p>
+        </header>
         <div className="border-x border-[#D4C4B0] pb-8 md:pb-10">
           <Timeline items={timelineData} />
         </div>

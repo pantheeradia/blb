@@ -336,8 +336,12 @@ function ShopCatalog({ products, categoryImages, urlCategory, urlQuery }: Props 
             <div ref={categoryRailRef} className="scrollbar-hide flex min-w-0 flex-1 snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-2 py-3 sm:gap-6">
               {categories.map((category) => {
                 const selected = effectiveCategory === category.value;
+                const isAllProducts = category.value === "all";
                 const baseVisual = STOREFRONT_CATEGORIES.find((item) => item.slug === category.value) ?? { slug: category.value, name: category.label, icon: "coffee" as const, comingSoon: false };
-                const visual = { ...baseVisual, image: categoryImages[baseVisual.slug] };
+                const visual = {
+                  ...baseVisual,
+                  image: categoryImages[baseVisual.slug] ?? (isAllProducts ? "/images/shop-all-products.webp" : undefined),
+                };
                 return (
                   <button key={category.value} type="button" onClick={() => chooseCategory(category.value)} aria-pressed={selected}
                     className={cn("group flex w-36 shrink-0 snap-start flex-col items-center gap-4 rounded-lg text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8f5e3b]", selected ? "text-[#4a2818]" : "text-[#705b4c]")}>

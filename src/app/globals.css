@@ -1,18 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --espresso: #1A0E08;
-  --roast: #4A2512;
-  --caramel: #8B5E3C;
-  --cream: #F7F0E6;
-  --latte: #EAD9C8;
-  --gold: #C9953C;
-  --white: #FAFAF8;
-  --border-brown: #D4C4B0;
+  --brand-espresso: #4A2511;
+  --brand-beige: #F5EFE4;
+  --brand-lilac: #65526F;
+  --brand-lilac-light: #C9B6D5;
+  --espresso: var(--brand-espresso);
+  --roast: var(--brand-espresso);
+  --caramel: var(--brand-lilac);
+  --cream: var(--brand-beige);
+  --latte: var(--brand-beige);
+  --gold: var(--brand-lilac);
+  --white: var(--brand-beige);
+  --border-brown: rgb(74 37 17 / 22%);
   --ease-gentle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
+  --color-white: var(--brand-beige);
+  --color-black: var(--brand-espresso);
+  --color-espresso-brown: var(--brand-espresso);
+  --color-beige: var(--brand-beige);
+  --color-lilac: var(--brand-lilac);
+  --color-lilac-light: var(--brand-lilac-light);
   --color-espresso: var(--espresso);
   --color-roast: var(--roast);
   --color-caramel: var(--caramel);
@@ -41,7 +51,7 @@ html::-webkit-scrollbar {
 }
 
 body {
-  background: #ffffff;
+  background: var(--brand-beige);
   color: var(--espresso);
   font-family: var(--font-arima-madurai), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -99,8 +109,8 @@ button:not(:disabled) {
 }
 
 ::selection {
-  background: var(--gold);
-  color: var(--espresso);
+  background: var(--brand-espresso);
+  color: var(--brand-beige);
 }
 
 @keyframes marquee {
@@ -158,6 +168,31 @@ button:not(:disabled) {
 
 .motion-enter {
   animation: motion-enter 300ms var(--ease-gentle) both;
+}
+
+@keyframes story-heading-rise {
+  0% {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translate3d(0, 0.7em, 0) scale(0.96);
+  }
+  62% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, -0.07em, 0) scale(1.015);
+  }
+  80% {
+    transform: translate3d(0, 0.02em, 0) scale(0.997);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.story-heading-enter {
+  animation: story-heading-rise 1050ms 80ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .hero-copy-enter {
@@ -609,6 +644,7 @@ button:not(:disabled) {
 
   .hero-copy-enter,
   .hero-media-enter,
+  .story-heading-enter,
   .reveal-on-scroll,
   .reveal-on-scroll-late {
     opacity: 1;
