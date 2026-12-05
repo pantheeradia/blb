@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/adminAuth";
 import { invalidateProductCache } from "@/lib/products";
 import { db } from "@/db/client";
 import { products } from "@/db/schema";
+import { serializeRoastLevels } from "@/lib/productOptions";
 import { and, desc, eq, like, or, sql } from "drizzle-orm";
 
 export async function GET(req: NextRequest) {
@@ -80,7 +81,7 @@ export async function POST(req: NextRequest) {
       shortDescription: shortDescription ?? "",
       description: description ?? "",
       weight: weight ?? null,
-      roast: roast ?? null,
+      roast: Array.isArray(roast) ? serializeRoastLevels(roast) : (roast ?? null),
       blend: blend ?? null,
       notes: JSON.stringify(Array.isArray(notes) ? notes : []),
       tags: JSON.stringify(Array.isArray(tags) ? tags : []),

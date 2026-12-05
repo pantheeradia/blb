@@ -10,7 +10,7 @@ import { ProductGroupCard } from "./ProductGroupCard";
 import { groupProducts, type ProductGroup } from "@/lib/groupProducts";
 import { CATEGORIES } from "@/lib/categories";
 import { STOREFRONT_CATEGORIES } from "@/lib/storefrontCategories";
-import { BREWING_EQUIPMENT_CATALOG } from "@/lib/productOptions";
+import { BREWING_EQUIPMENT_CATALOG, ROAST_LEVELS } from "@/lib/productOptions";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 9;
@@ -173,9 +173,11 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
   }, [effectiveCategory, products]);
 
   const roastOptions = useMemo(() => {
-    const labels = new Map(["Light", "Medium Light", "Medium", "Medium Dark", "Dark"].map((label) => [normalizeFilter(label), label]));
+    const labels = new Map(ROAST_LEVELS.map((label) => [normalizeFilter(label), label]));
     for (const product of products) {
-      if (product.roast?.trim()) labels.set(normalizeFilter(product.roast), labels.get(normalizeFilter(product.roast)) ?? product.roast.trim());
+      for (const level of product.roast ?? []) {
+        if (level.trim()) labels.set(normalizeFilter(level), labels.get(normalizeFilter(level)) ?? level.trim());
+      }
     }
     return [...labels.entries()].map(([value, label]) => ({ value, label }));
   }, [products]);
@@ -187,7 +189,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
   const filteredProducts = useMemo(() => {
     const normalizedQuery = debouncedQuery.trim().toLocaleLowerCase();
     return categoryProducts.filter((product) => {
-      if (showFilters && selectedRoasts.length && !selectedRoasts.includes(normalizeFilter(product.roast ?? ""))) return false;
+      if (showFilters && selectedRoasts.length && !(product.roast ?? []).some((level) => selectedRoasts.includes(normalizeFilter(level)))) return false;
       if (showFilters && selectedEquipment.length && !selectedEquipment.some((equipment) => product.brewingEquipmentOptions?.includes(equipment))) return false;
       if (!normalizedQuery) return true;
       return [
@@ -197,7 +199,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
         product.categoryLabel,
         product.category,
         product.weight,
-        product.roast,
+        ...(product.roast ?? []),
         product.blend,
         ...(product.options?.variants.flatMap((variant) => [variant.name, variant.weight]) ?? []),
         ...product.tags,

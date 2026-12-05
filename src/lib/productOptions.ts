@@ -1,11 +1,16 @@
 // Shared helpers + types for ground-coffee selectable options
-// (Weight variants + Brewing Equipment).
+// (Weight variants + Brewing Equipment), and roast-level helpers shared by
+// every coffee category.
 //
 // Weight variants are admin-configured per product as {label, price} pairs.
 // The selected variant's price overrides the product's base price.
 // Brewing equipment is an admin-configured list of plain strings (no price impact).
 //
-// These options are only meaningful for the "ground-coffee" category.
+// Per the filter guide: Whole Beans shows only Roast Level (no Brewing
+// Equipment); Roasted & Ground Coffee shows both Roast Level and Brewing
+// Equipment. Weight/equipment selection below is only meaningful for the
+// "ground-coffee" category; roast levels apply to any category with
+// showRoast enabled (see lib/categories.ts).
 
 import { formatPrice } from "./utils";
 
@@ -26,6 +31,17 @@ export const BREWING_EQUIPMENT_CATALOG = [
   "Drip",
   "Percolator",
   "Channi",
+] as const;
+
+// Canonical roast levels. A product can carry more than one (e.g. South
+// Indian Filter Coffee is both Medium and Dark), so roast is stored as a
+// list rather than a single value.
+export const ROAST_LEVELS = [
+  "Light",
+  "Medium Light",
+  "Medium",
+  "Medium Dark",
+  "Dark",
 ] as const;
 
 export interface WeightOption {
@@ -67,6 +83,40 @@ export function parseEquipmentOptions(raw: string | null | undefined): string[] 
   } catch {
     return [];
   }
+}
+
+/**
+ * Safely parse the `roast` column into a string[] of roast levels.
+ *
+ * Stored as a JSON array (e.g. '["Medium","Dark"]') going forward so a
+ * product can carry multiple levels. Older rows may still hold a plain
+ * string (e.g. "Medium-Dark") from before roast was multi-valued — those
+ * are wrapped as a single-element list rather than discarded, so existing
+ * products keep showing their roast on the storefront.
+ */
+export function parseRoastLevels(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (Array.isArray(parsed)) {
+      return parsed
+        .filter((s): s is string => typeof s === "string" && s.trim() !== "")
+        .map((s) => s.trim());
+    }
+    // A JSON-parseable scalar (e.g. a bare number) isn't a valid roast list.
+    return [trimmed];
+  } catch {
+    // Not JSON at all — legacy plain-text roast value.
+    return [trimmed];
+  }
+}
+
+/** Serialize a roast-level list back to the string stored in the DB column. */
+export function serializeRoastLevels(levels: string[]): string | null {
+  const clean = levels.map((l) => l.trim()).filter(Boolean);
+  return clean.length > 0 ? JSON.stringify(clean) : null;
 }
 
 /**

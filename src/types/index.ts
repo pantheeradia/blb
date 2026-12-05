@@ -39,7 +39,9 @@ export interface Product {
   visible: boolean;
   weight?: string;
   notes?: string[];
-  roast?: string;
+  // One or more roast levels (e.g. ["Medium", "Dark"]) — a product can carry
+  // more than one, per the filter guide (e.g. South Indian Filter Coffee).
+  roast?: string[];
   blend?: string;
   // Admin-configured selectable options for ground coffee.
   weightOptions?: WeightOption[];
