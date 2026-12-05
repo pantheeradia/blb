@@ -161,6 +161,9 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
   const isSearching = debouncedQuery.trim().length > 0;
   const effectiveCategory = isSearching ? "all" : active;
   const showFilters = !effectiveCategory.startsWith("hoyya-");
+  // Per the filter guide: Whole Beans shows only Roast Level, no Brewing
+  // Equipment (that's Roasted & Ground Coffee only).
+  const showEquipmentFilter = showFilters && effectiveCategory !== "whole-bean";
 
   const searchSuggestions = useMemo(
     () => Array.from(new Set(products.map((product) => product.name))).slice(0, 12),
@@ -190,7 +193,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
     const normalizedQuery = debouncedQuery.trim().toLocaleLowerCase();
     return categoryProducts.filter((product) => {
       if (showFilters && selectedRoasts.length && !(product.roast ?? []).some((level) => selectedRoasts.includes(normalizeFilter(level)))) return false;
-      if (showFilters && selectedEquipment.length && !selectedEquipment.some((equipment) => product.brewingEquipmentOptions?.includes(equipment))) return false;
+      if (showEquipmentFilter && selectedEquipment.length && !selectedEquipment.some((equipment) => product.brewingEquipmentOptions?.includes(equipment))) return false;
       if (!normalizedQuery) return true;
       return [
         product.name,
@@ -208,7 +211,7 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
         .filter((value): value is string => Boolean(value))
         .some((value) => value.toLocaleLowerCase().includes(normalizedQuery));
     });
-  }, [categoryProducts, debouncedQuery, selectedRoasts, selectedEquipment, showFilters]);
+  }, [categoryProducts, debouncedQuery, selectedRoasts, selectedEquipment, showFilters, showEquipmentFilter]);
 
   const sortedProducts = useMemo(() => {
     const result = [...filteredProducts];
@@ -373,15 +376,15 @@ function ShopCatalog({ products, urlCategory, urlQuery }: Props & { urlCategory:
         <div className={cn("mt-6 grid items-start gap-6", showFilters && "lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8")}>
           {showFilters && (
             <>
-              <button type="button" aria-expanded={mobileFiltersOpen} aria-controls="product-filters" onClick={() => setMobileFiltersOpen((open) => !open)} className="flex items-center justify-between border-y border-[#d2c0ac] py-4 text-xs font-semibold uppercase tracking-widest text-[#27150e] lg:hidden">Filters ({selectedRoasts.length + selectedEquipment.length})<ChevronDown size={16} /></button>
+              <button type="button" aria-expanded={mobileFiltersOpen} aria-controls="product-filters" onClick={() => setMobileFiltersOpen((open) => !open)} className="flex items-center justify-between border-y border-[#d2c0ac] py-4 text-xs font-semibold uppercase tracking-widest text-[#27150e] lg:hidden">Filters ({selectedRoasts.length + (showEquipmentFilter ? selectedEquipment.length : 0)})<ChevronDown size={16} /></button>
               <aside id="product-filters" aria-label="Product filters" className={cn("border-y border-[#d2c0ac] lg:block lg:border-y-0 lg:border-r lg:pr-6", !mobileFiltersOpen && "hidden")}>
                 <div className="flex items-center justify-between gap-3 py-4">
                   <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-[#27150e]">Filters</h3>
-                  {(selectedRoasts.length > 0 || selectedEquipment.length > 0) && <button type="button" className="text-xs text-[#8f5e3b] underline underline-offset-4" onClick={() => { setSelectedRoasts([]); setSelectedEquipment([]); setPage(1); }}>Clear all</button>}
+                  {(selectedRoasts.length > 0 || (showEquipmentFilter && selectedEquipment.length > 0)) && <button type="button" className="text-xs text-[#8f5e3b] underline underline-offset-4" onClick={() => { setSelectedRoasts([]); setSelectedEquipment([]); setPage(1); }}>Clear all</button>}
                 </div>
                 {[
                   { title: "Roast level", options: roastOptions, selected: selectedRoasts, update: setSelectedRoasts },
-                  { title: "Brewing equipment", options: equipmentOptions.map((label) => ({ value: label, label })), selected: selectedEquipment, update: setSelectedEquipment },
+                  ...(showEquipmentFilter ? [{ title: "Brewing equipment", options: equipmentOptions.map((label) => ({ value: label, label })), selected: selectedEquipment, update: setSelectedEquipment }] : []),
                 ].map((filter) => (
                   <details key={filter.title} open className="group border-t border-[#d2c0ac] py-5">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#27150e] [&::-webkit-details-marker]:hidden">{filter.title}<ChevronDown size={15} className="transition-transform group-open:rotate-180" /></summary>
