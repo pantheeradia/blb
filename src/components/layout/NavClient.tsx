@@ -45,26 +45,35 @@ export function NavClient({ categories }: { categories: StorefrontCategory[] }) 
     { id: "hoyya", label: "HOYYA Premix", items: shopLinks.filter((item) => item.slug.startsWith("hoyya-")) },
   ];
 
-  // Scroll to the top of the page quickly (~1 second), regardless of how far
-  // the user has scrolled, then navigate home.
-  const scrollToHome = (event: React.MouseEvent) => {
-    event.preventDefault();
+  const scrollToHome = (event: React.MouseEvent<HTMLAnchorElement>) => {
     closeMenus();
 
-    const start = window.pageYOffset || document.documentElement.scrollTop;
+    if (
+      pathname !== "/" ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    const start = window.scrollY;
+    if (start <= 0) return;
+
     const startTime = performance.now();
-    const duration = 1000;
+    const duration = 700;
 
     const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t);
 
     const scroll = (time: number) => {
       const elapsed = time - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      window.scrollTo(0, start * (1 - easeInOutQuad(progress)));
+      window.scrollTo({ top: start * (1 - easeInOutQuad(progress)), behavior: "instant" });
       if (progress < 1) {
         requestAnimationFrame(scroll);
-      } else {
-        router.push("/");
       }
     };
 
