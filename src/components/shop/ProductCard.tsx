@@ -10,7 +10,6 @@ import { useCartStore } from "@/store/cart";
 import { formatPriceDisplay, requiresOptionSelection } from "@/lib/productOptions";
 import { INSTANT_PREMIX_CATEGORY } from "@/lib/instantPremixOptions";
 import { cn } from "@/lib/utils";
-import { useScrollReveal } from "@/components/ScrollReveal";
 
 interface Props {
   product: Product;
@@ -19,7 +18,6 @@ interface Props {
 
 export function ProductCard({ product, priority = false }: Props) {
   const { addItem } = useCartStore();
-  const [revealRef, revealClass] = useScrollReveal<HTMLElement>();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [imageError, setImageError] = useState(false);
 
@@ -56,8 +54,7 @@ export function ProductCard({ product, priority = false }: Props) {
 
   return (
     <article
-      ref={revealRef}
-      className={cn("group flex min-w-0 flex-col", revealClass)}
+      className="group flex min-w-0 flex-col"
       onMouseLeave={() => {
         setCurrentImageIndex(0);
         setImageError(false);

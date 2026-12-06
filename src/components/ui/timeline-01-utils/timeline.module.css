@@ -5,7 +5,7 @@
 .trackLine,
 .fillLine {
   position: absolute;
-  top: 0;
+  top: var(--timeline-line-top, 0);
   bottom: 0;
   left: 18px;
   width: 2px;
