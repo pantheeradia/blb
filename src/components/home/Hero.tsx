@@ -75,7 +75,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
       <h1 className="sr-only">
         Bean Leaf Brew — Specialty Coffee Roasted in Whitefield, Bengaluru
       </h1>
-      <div className="relative min-h-[460px] sm:min-h-[500px] md:h-[68dvh] md:min-h-[540px] md:max-h-[720px]">
+      <div className="relative min-h-[440px] sm:min-h-[480px] md:h-[66dvh] md:min-h-[520px] md:max-h-[700px]">
         <div className="absolute inset-0">
           <div
             // hero-slides (globals.css) forces the transition to always
@@ -133,7 +133,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
                     fill
                     preload={index === 0}
                     sizes="100vw"
-                    className="object-cover object-[center_55%]"
+                    className="object-fill"
                   />
                 </div>
               );
