@@ -152,7 +152,9 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-3 border-t border-beige/15 pt-5 text-xs text-beige/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Bean Leaf Brew LLP. All rights reserved.</p>
-          <p>Roasted with care in Bengaluru.</p>
+          <a href="https://stratixsolution.com/">
+            Crafted with 🤎 by Stratix Solutions
+          </a>
         </div>
       </div>
     </footer>

@@ -77,8 +77,56 @@ const timelineData: TimelineItem[] = [
 ];
 
 const TimelineBlock01 = () => {
-  const storyLabelRef = useRef<HTMLParagraphElement>(null);
+  const storyLabelRef = useRef<HTMLAnchorElement>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const stopAutoScrollRef = useRef<(() => void) | null>(null);
   const [storyLabelInView, setStoryLabelInView] = useState(false);
+
+  const scrollToPageEnd = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    stopAutoScrollRef.current?.();
+
+    const start = window.scrollY;
+    const startTime = performance.now();
+    const duration = 90_000;
+
+    const stopAutoScroll = () => {
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+      window.removeEventListener("wheel", stopAutoScroll);
+      window.removeEventListener("touchstart", stopAutoScroll);
+      window.removeEventListener("keydown", stopAutoScroll);
+      window.removeEventListener("pointerdown", stopAutoScroll);
+      if (stopAutoScrollRef.current === stopAutoScroll) {
+        stopAutoScrollRef.current = null;
+      }
+    };
+
+    const animateScroll = (time: number) => {
+      const progress = Math.min((time - startTime) / duration, 1);
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      window.scrollTo({
+        top: start + (end - start) * progress,
+        behavior: "instant",
+      });
+
+      if (progress < 1) {
+        animationFrameRef.current = requestAnimationFrame(animateScroll);
+      } else {
+        stopAutoScroll();
+      }
+    };
+
+    stopAutoScrollRef.current = stopAutoScroll;
+    window.addEventListener("wheel", stopAutoScroll, { passive: true });
+    window.addEventListener("touchstart", stopAutoScroll, { passive: true });
+    window.addEventListener("keydown", stopAutoScroll);
+    window.addEventListener("pointerdown", stopAutoScroll);
+    window.history.pushState(null, "", "#story-end");
+    animationFrameRef.current = requestAnimationFrame(animateScroll);
+  };
 
   useEffect(() => {
     const storyLabel = storyLabelRef.current;
@@ -93,24 +141,28 @@ const TimelineBlock01 = () => {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => () => stopAutoScrollRef.current?.(), []);
+
   return (
     <section className="overflow-hidden bg-white">
       <div className="mx-auto max-w-6xl px-6 sm:px-8">
         <header className="mx-auto max-w-4xl py-10 text-left sm:py-12 md:py-14">
-          <p
+          <a
             ref={storyLabelRef}
-            className={`${storyLabelInView ? "story-heading-enter" : ""} inline-flex items-center rounded-full border border-[#d6c5af] bg-[#f7f1e8] px-5 py-2 font-serif text-lg font-bold text-[#4a2512]`}
+            href="#story-end"
+            onClick={scrollToPageEnd}
+            className={`${storyLabelInView ? "story-heading-enter" : ""} mx-auto block w-fit font-sans text-4xl font-bold text-[#4a2512] transition-colors hover:text-[#8b5e3c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8b5e3c] sm:text-5xl`}
           >
             Our Story
-          </p>
-          <h1
-            className="mt-8 font-serif text-5xl font-normal leading-[1.05] tracking-[-0.035em] text-[#1A0E08] sm:text-6xl md:text-7xl lg:text-[6rem]"
-          >
-            From 2023 to Today
-          </h1>
-          <p className="mt-5 font-serif text-xl leading-relaxed text-[#4A2512]/75 sm:text-2xl md:text-[2rem]">
-            A journey of passion, growth and innovation.
-          </p>
+          </a>
+          <div className="relative mt-14 translate-y-6 sm:translate-y-10 md:translate-y-14">
+            <h1 className="font-serif text-3xl font-normal leading-[1.05] tracking-[-0.035em] text-[#1A0E08] sm:text-4xl md:text-5xl lg:text-6xl">
+              From 2023 to Today
+            </h1>
+            <p className="mt-5 font-serif text-base leading-relaxed text-[#4A2512]/75 sm:text-lg md:text-xl">
+              A journey of passion, growth and innovation.
+            </p>
+          </div>
         </header>
         <div className="border-x border-[#D4C4B0] pb-8 md:pb-10">
           <Timeline items={timelineData} />
