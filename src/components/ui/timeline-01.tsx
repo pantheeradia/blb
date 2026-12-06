@@ -47,8 +47,8 @@ const timelineData: TimelineItem[] = [
       "Behind every cup is a team driven by dedication, creativity and a love for what they do. Together, we turn ideas into experiences, ensuring quality in every detail and happiness in every sip.",
       "Because our greatest strength is not just what we create, but the people who make it possible.",
     ],
-    image: "/images/Roasted-Beans.avif",
-    imageAlt: "",
+    image: "/images/about-team-barista.webp",
+    imageAlt: "Barista preparing espresso at a coffee machine",
   },
   {
     marker: "HOYYA",
@@ -149,9 +149,9 @@ const TimelineBlock01 = () => {
       <div className="mx-auto max-w-6xl px-6 sm:px-8">
         <header className="mx-auto max-w-4xl py-10 text-left sm:py-12 md:py-14">
           <div className="relative left-1/2 -mt-10 isolate h-36 w-screen -translate-x-1/2 sm:-mt-12 sm:h-40 md:-mt-14 md:h-44">
-            <div aria-hidden="true" className="absolute inset-x-0 top-0 h-52 overflow-hidden sm:h-56 md:h-60">
+            <div aria-hidden="true" className="absolute inset-x-0 top-0 h-56 overflow-hidden sm:h-60 md:h-64">
               <Image
-                src="/images/about-story-coffee.webp"
+                src="/images/about-story-coffee-harvest.webp"
                 alt=""
                 fill
                 preload
@@ -160,22 +160,26 @@ const TimelineBlock01 = () => {
                 className="object-cover object-center"
               />
             </div>
-            <a
-              ref={storyLabelRef}
-              href="#story-end"
-              onClick={scrollToPageEnd}
-              className={`${storyLabelInView ? "story-heading-enter" : ""} absolute inset-x-0 top-0 z-10 flex h-52 w-full items-center justify-center text-center font-sans text-5xl font-bold text-beige drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-beige sm:h-56 sm:text-6xl md:h-60`}
-            >
-              Our Story
-            </a>
-          </div>
-          <div className="relative mt-14 translate-y-6 sm:translate-y-10 md:translate-y-14">
-            <h1 className="font-serif text-3xl font-normal leading-[1.05] tracking-[-0.035em] text-[#1A0E08] sm:text-4xl md:text-5xl lg:text-6xl">
-              From 2023 to Today
-            </h1>
-            <p className="mt-5 font-serif text-base leading-relaxed text-[#4A2512]/75 sm:text-lg md:text-xl">
-              A journey of passion, growth and innovation.
-            </p>
+            <div className="absolute inset-x-0 top-0 z-10 h-56 w-full sm:h-60 md:h-64">
+              <div className="relative mx-auto h-full w-full max-w-6xl px-6 sm:px-8">
+                <a
+                  ref={storyLabelRef}
+                  href="#story-end"
+                  onClick={scrollToPageEnd}
+                  className={`${storyLabelInView ? "story-heading-enter" : ""} absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-serif text-5xl font-bold text-beige drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-beige sm:text-6xl`}
+                >
+                  Our Story
+                </a>
+                <div className="absolute inset-x-6 bottom-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] sm:inset-x-8">
+                  <h1 className="font-serif text-xl font-normal leading-tight text-beige sm:text-2xl">
+                    From 2023 to Today
+                  </h1>
+                  <p className="mt-1 text-sm leading-snug text-beige/95 sm:text-[15px]">
+                    A journey of passion, growth and innovation.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </header>
         <div className="border-x border-[#D4C4B0] pb-8 md:pb-10">

@@ -214,7 +214,10 @@ export function Timeline({ items }: TimelineProps) {
     <div
       ref={containerRef}
       data-motion="system"
-      className={cn(styles.timeline, "relative mx-auto max-w-5xl px-2")}
+      className={cn(
+        styles.timeline,
+        "relative mx-auto max-w-5xl px-2 [--timeline-line-top:2.5rem] sm:[--timeline-line-top:2rem] md:[--timeline-line-top:1.5rem]"
+      )}
     >
       <span aria-hidden="true" className={styles.trackLine} />
       <span aria-hidden="true" ref={fillRef} className={styles.fillLine} />
