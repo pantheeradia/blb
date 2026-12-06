@@ -7,6 +7,7 @@ import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { BrandStory } from "@/components/home/BrandStory";
 import { Testimonials } from "@/components/home/Testimonials";
 import { PartnerMarquee } from "@/components/home/PartnerMarquee";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import { getAllProducts, getFeaturedProducts } from "@/lib/products";
 import { INSTANT_PREMIX_CATEGORY } from "@/lib/instantPremixOptions";
 import { DEFAULT_HERO_CONFIG, getHeroConfig } from "@/lib/hero";
@@ -34,11 +35,11 @@ export default async function HomePage() {
       <CartDrawer />
       <main data-gentle-motion>
         <Hero config={heroConfig} />
-        <ShopByCategory />
-        <FeaturedProducts products={bestsellers} />
-        <BrandStory />
-        <Testimonials />
-        <PartnerMarquee />
+        <ScrollReveal><ShopByCategory /></ScrollReveal>
+        <ScrollReveal><FeaturedProducts products={bestsellers} /></ScrollReveal>
+        <ScrollReveal><BrandStory /></ScrollReveal>
+        <ScrollReveal><Testimonials /></ScrollReveal>
+        <ScrollReveal><PartnerMarquee /></ScrollReveal>
       </main>
       <Footer />
     </>

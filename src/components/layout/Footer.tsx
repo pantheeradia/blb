@@ -38,7 +38,7 @@ export function Footer() {
             <div className="mt-7">
               <h3
                 id="footer-social-heading"
-                className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-lilac-light"
+                className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-beige"
               >
                 Get In Touch
               </h3>
@@ -52,7 +52,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-beige focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-beige"
                 >
                   <IconBrandInstagram aria-hidden="true" className="h-7 w-7" />
                 </a>
@@ -61,7 +61,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-beige focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-beige"
                 >
                   <IconBrandLinkedin aria-hidden="true" className="h-7 w-7" />
                 </a>
@@ -70,7 +70,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="YouTube"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-beige focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-beige"
                 >
                   <IconBrandYoutube aria-hidden="true" className="h-7 w-7" />
                 </a>
@@ -79,7 +79,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-lilac-light">
+            <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-beige">
               Shop
             </h3>
             <ul className="space-y-1">
@@ -87,7 +87,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-8 items-center text-sm text-beige/75 transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
+                    className="inline-flex min-h-8 items-center text-sm text-beige/75 transition-colors hover:text-beige focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-beige"
                   >
                     {link.label}
                   </Link>
@@ -97,7 +97,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-lilac-light">
+            <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-beige">
               Useful Links
             </h3>
             <ul className="space-y-1">
@@ -105,7 +105,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-8 items-center text-sm text-beige/75 transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
+                    className="inline-flex min-h-8 items-center text-sm text-beige/75 transition-colors hover:text-beige focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-beige"
                   >
                     {link.label}
                   </Link>
@@ -123,26 +123,26 @@ export function Footer() {
             </p>
             <a
               href="tel:7618784038"
-              className="mt-1 inline-flex min-h-8 items-center text-sm text-beige/75 transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
+              className="mt-1 inline-flex min-h-8 items-center text-sm text-beige/75 transition-colors hover:text-beige focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-beige"
             >
               Cafe: 7618784038
             </a>
             <div className="mt-4">
               <a
                 href="mailto:support@beanleafbrew.com"
-                className="block min-h-8 break-all text-sm text-beige/75 transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
+                className="block min-h-8 break-all text-sm text-beige/75 transition-colors hover:text-beige focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-beige"
               >
                 support@beanleafbrew.com
               </a>
               <a
                 href="tel:+917022076555"
-                className="block min-h-8 text-sm text-beige/75 transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
+                className="block min-h-8 text-sm text-beige/75 transition-colors hover:text-beige focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-beige"
               >
                 +91 70220 76555
               </a>
               <a
                 href="tel:+918123273344"
-                className="block min-h-8 text-sm text-beige/75 transition-colors hover:text-lilac-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lilac-light"
+                className="block min-h-8 text-sm text-beige/75 transition-colors hover:text-beige focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-beige"
               >
                 +91 81232 73344
               </a>

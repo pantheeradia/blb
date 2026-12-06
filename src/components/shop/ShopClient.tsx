@@ -153,7 +153,7 @@ function ShopCatalog({ products, categoryImages, urlCategory, urlQuery }: Props 
   const searchPending = query !== debouncedQuery;
   const isSearching = debouncedQuery.trim().length > 0;
   const effectiveCategory = isSearching ? "all" : active;
-  const showFilters = !effectiveCategory.startsWith("hoyya-");
+  const showFilters = !effectiveCategory.startsWith("hoyya-") && effectiveCategory !== "filter-coffee-decoction";
   // Per the filter guide: Whole Beans shows only Roast Level, no Brewing
   // Equipment (that's Roasted & Ground Coffee only).
   const showEquipmentFilter = showFilters && effectiveCategory !== "whole-bean";

@@ -144,15 +144,24 @@ button:not(:disabled) {
   }
 }
 
-@keyframes soft-rise {
+@keyframes scroll-reveal-enter {
   from {
-    opacity: 0.2;
-    transform: translate3d(0, 20px, 0) scale(0.995);
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.97);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
+}
+
+.scroll-reveal-pending {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.97);
+}
+
+.scroll-revealed {
+  animation: scroll-reveal-enter 950ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
 @keyframes motion-enter {
@@ -192,7 +201,7 @@ button:not(:disabled) {
 }
 
 .story-heading-enter {
-  animation: story-heading-rise 1050ms 80ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: story-heading-rise 1050ms 80ms cubic-bezier(0.2, 0.8, 0.2, 1) both !important;
 }
 
 .hero-copy-enter {
@@ -592,26 +601,6 @@ button:not(:disabled) {
   }
 }
 
-@supports (animation-timeline: view()) {
-  .reveal-on-scroll {
-    animation: soft-rise both;
-    animation-timeline: view();
-    animation-range: entry 8% cover 28%;
-    animation-timing-function: var(--ease-gentle);
-  }
-
-  .reveal-on-scroll-late {
-    animation-range: entry 12% cover 36%;
-  }
-
-  main > :not(.sr-only):not([aria-hidden="true"]),
-  main [data-scroll-reveal] {
-    animation: soft-rise 700ms var(--ease-gentle) both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 26%;
-  }
-}
-
 .animate-marquee {
   width: max-content;
   animation: marquee 20s linear infinite;
@@ -644,16 +633,7 @@ button:not(:disabled) {
 
   .hero-copy-enter,
   .hero-media-enter,
-  .story-heading-enter,
-  .reveal-on-scroll,
-  .reveal-on-scroll-late {
-    opacity: 1;
-    animation: none;
-    transform: none;
-  }
-
-  main > :not(.sr-only):not([aria-hidden="true"]),
-  main [data-scroll-reveal] {
+  .story-heading-enter {
     opacity: 1;
     animation: none;
     transform: none;

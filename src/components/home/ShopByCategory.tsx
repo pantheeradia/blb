@@ -9,13 +9,13 @@ export default async function ShopByCategory() {
     <section
       id="collections"
       aria-labelledby="collections-heading"
-      className="relative scroll-mt-24 bg-beige py-10 sm:py-14"
+      className="relative scroll-mt-24 bg-[#fff] py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
         <header className="mb-7 text-center sm:mb-9">
           <div>
             <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.2em] text-lilac">The Bean Leaf Brew collection</p>
-            <h2 id="collections-heading" className="font-serif text-3xl leading-tight tracking-[-0.025em] text-espresso-brown sm:text-4xl">Shop by category</h2>
+            <h2 id="collections-heading" className="font-serif text-3xl leading-tight tracking-[-0.025em] text-espresso-brown sm:text-4xl">Shop by Category</h2>
           </div>
         </header>
         <div className="grid grid-cols-2 justify-center gap-x-4 gap-y-8 sm:grid-cols-5 sm:gap-x-5">
