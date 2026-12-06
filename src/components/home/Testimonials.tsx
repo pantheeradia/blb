@@ -38,7 +38,7 @@ export function Testimonials() {
               <blockquote className="mb-6 text-[16px] leading-[1.75] sm:text-[17px]">
                 {testimonial.text}
               </blockquote>
-              <div className="mb-5 mt-auto flex gap-1.5 text-lilac" role="img" aria-label="5 out of 5 stars">
+              <div className="mb-5 mt-auto flex gap-1.5 text-yellow-400" role="img" aria-label="5 out of 5 stars">
                 {Array.from({ length: 5 }, (_, star) => (
                   <Star key={star} size={20} fill="currentColor" strokeWidth={0} aria-hidden="true" />
                 ))}
