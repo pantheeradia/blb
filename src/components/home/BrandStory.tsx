@@ -26,17 +26,19 @@ export function BrandStory() {
             <h2 className="mb-6 font-serif text-4xl leading-tight text-espresso-brown md:text-5xl">
               Born in Whitefield,
               <br />
-              Brewed with Purpose.
+              Driven by a Passion for Better Beverages.
             </h2>
             <p className="mb-4 text-espresso-brown/85 text-sm leading-relaxed">
-              We source directly from award-winning estates in Coorg and Chikmagalur,
-              Karnataka — grown at elevations of 3,100 to 4,000 ft. Every batch is
-              freshly profile-roasted in-house using state-of-the-art technology.
+              What began with a love for coffee has evolved into a journey of
+              craftsmanship, conscious sourcing and beverage innovation. From freshly
+              roasted coffee to HOYYA&apos;s thoughtfully crafted Tea, Matcha and
+              Protein blends, we bring together quality ingredients, great taste and
+              everyday nourishment.
             </p>
             <p className="mb-8 text-espresso-brown/85 text-sm leading-relaxed">
-              No middlemen. No stale stock. Just coffee that&apos;s honest and alive —
-              packed immediately after roasting to lock in the aroma and freshness
-              you deserve.
+              Our mission is to make healthy beverages that taste amazing. Wholesome
+              choices you can enjoy every day, with no regrets. We bring goodness and
+              flavour to your everyday routine, one refreshing cup at a time.
             </p>
             <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
               <Link
