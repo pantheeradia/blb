@@ -12,6 +12,7 @@ export default function AboutContent() {
         <TimelineBlock01 />
       </main>
       <Footer />
+      <div id="story-end" aria-hidden="true" />
     </>
   );
 }
