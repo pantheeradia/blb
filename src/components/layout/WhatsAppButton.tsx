@@ -6,6 +6,7 @@ export function WhatsAppButton() {
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return null;
 
+  
   return (
     <a
       href="https://wa.me/918123273344"
