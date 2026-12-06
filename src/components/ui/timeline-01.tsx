@@ -13,9 +13,10 @@ const timelineData: TimelineItem[] = [
       "Behind Bean Leaf Brew is our founder, Arun Pantheeradi, a food technology and operations management professional with over three decades of experience across global food and beverage companies, including Nestlé and FrieslandCampina.",
       "His extensive journey across industries, cultures and food traditions shaped our approach to product development, quality and innovation. With a deep understanding of food science and consumer preferences, he envisioned a brand that brings together authentic ingredients, exceptional taste and convenience.",
     ],
-    image: "/images/about-founder-arun.jpeg",
+    image: "/images/arunSir.jpeg",
     imageAlt: "Arun Pantheeradi, founder of Bean Leaf Brew",
-    imageFit: "contain",
+    imageFit: "cover",
+    imageShape: "tall",
   },
   {
     marker: "Coffee",
@@ -182,7 +183,7 @@ const TimelineBlock01 = () => {
             </div>
           </div>
         </header>
-        <div className="border-x border-[#D4C4B0] pb-8 md:pb-10">
+        <div className="border-x border-[#D4C4B0] pt-8 pb-8 md:pb-10">
           <Timeline items={timelineData} />
         </div>
       </div>
