@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Timeline, { type TimelineItem } from "@/components/ui/timeline-01-utils/timeline";
 
 const timelineData: TimelineItem[] = [
@@ -147,14 +148,27 @@ const TimelineBlock01 = () => {
     <section className="overflow-hidden bg-white">
       <div className="mx-auto max-w-6xl px-6 sm:px-8">
         <header className="mx-auto max-w-4xl py-10 text-left sm:py-12 md:py-14">
-          <a
-            ref={storyLabelRef}
-            href="#story-end"
-            onClick={scrollToPageEnd}
-            className={`${storyLabelInView ? "story-heading-enter" : ""} mx-auto block w-fit font-sans text-4xl font-bold text-[#4a2512] transition-colors hover:text-[#8b5e3c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8b5e3c] sm:text-5xl`}
-          >
-            Our Story
-          </a>
+          <div className="relative left-1/2 -mt-10 isolate h-36 w-screen -translate-x-1/2 sm:-mt-12 sm:h-40 md:-mt-14 md:h-44">
+            <div aria-hidden="true" className="absolute inset-x-0 top-0 h-52 overflow-hidden sm:h-56 md:h-60">
+              <Image
+                src="/images/about-story-coffee.webp"
+                alt=""
+                fill
+                preload
+                quality={85}
+                sizes="(max-width: 896px) 100vw, 896px"
+                className="object-cover object-center"
+              />
+            </div>
+            <a
+              ref={storyLabelRef}
+              href="#story-end"
+              onClick={scrollToPageEnd}
+              className={`${storyLabelInView ? "story-heading-enter" : ""} absolute inset-x-0 top-0 z-10 flex h-52 w-full items-center justify-center text-center font-sans text-5xl font-bold text-beige drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-beige sm:h-56 sm:text-6xl md:h-60`}
+            >
+              Our Story
+            </a>
+          </div>
           <div className="relative mt-14 translate-y-6 sm:translate-y-10 md:translate-y-14">
             <h1 className="font-serif text-3xl font-normal leading-[1.05] tracking-[-0.035em] text-[#1A0E08] sm:text-4xl md:text-5xl lg:text-6xl">
               From 2023 to Today
