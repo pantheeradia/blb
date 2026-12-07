@@ -133,7 +133,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
                     fill
                     preload={index === 0}
                     sizes="100vw"
-                    className="object-fill"
+                    className="object-cover object-[center_55%]"
                   />
                 </div>
               );
