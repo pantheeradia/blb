@@ -275,7 +275,7 @@ function ShopCatalog({ products, categoryImages, urlCategory, urlQuery }: Props 
         <header className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-10">
           <div>
             <h1 className="font-serif text-3xl leading-tight tracking-[-0.025em] text-[#27150e] sm:text-4xl">
-              Shop our collection
+             Find Your Favourite Coffees & Instant Premixes
             </h1>
             <p className="mt-2 text-sm leading-6 text-[#705b4c]">
               Find your favourite coffee, beans and instant blends.
