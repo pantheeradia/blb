@@ -27,28 +27,34 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/admin/settings", label: "Settings" },
   ];
 
+  const nav = (
+    <>
+      {navItems.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          className="flex min-h-11 shrink-0 items-center justify-between gap-3 rounded px-3 py-2 text-sm text-gray-300 transition-colors hover:bg-gray-800 hover:text-white"
+        >
+          <span>{item.label}</span>
+          {"badge" in item && item.badge ? (
+            <span className="min-w-[18px] rounded-full bg-red-600 px-1.5 py-0.5 text-center text-xs font-bold leading-none text-white">
+              {item.badge}
+            </span>
+          ) : null}
+        </Link>
+      ))}
+    </>
+  );
+
   return (
-    <div className="fixed inset-0 bg-gray-950 flex overflow-hidden">
-      <aside className="w-56 bg-gray-900 border-r border-gray-800 flex flex-col flex-shrink-0">
+    <div className="fixed inset-0 flex overflow-hidden bg-gray-950">
+      <aside className="hidden w-56 flex-shrink-0 flex-col border-r border-gray-800 bg-gray-900 lg:flex">
         <div className="px-5 py-5 border-b border-gray-800">
           <p className="text-white font-semibold text-sm">Bean Leaf Brew</p>
           <p className="text-gray-500 text-xs mt-0.5">Admin Panel</p>
         </div>
-        <nav className="flex-1 py-4 px-3 space-y-0.5 overflow-y-auto">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex items-center justify-between px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-gray-800 rounded transition-colors"
-            >
-              <span>{item.label}</span>
-              {"badge" in item && item.badge ? (
-                <span className="bg-red-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none">
-                  {item.badge}
-                </span>
-              ) : null}
-            </Link>
-          ))}
+        <nav aria-label="Admin navigation" className="flex-1 py-4 px-3 space-y-0.5 overflow-y-auto">
+          {nav}
         </nav>
         <div className="px-3 py-4 border-t border-gray-800">
           <Link
@@ -61,9 +67,32 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <AdminLogout />
         </div>
       </aside>
-      <main className="flex-1 overflow-auto bg-gray-950">
-        {children}
-      </main>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="flex-shrink-0 border-b border-gray-800 bg-gray-900 lg:hidden">
+          <div className="flex items-center justify-between gap-3 px-4 py-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-white">Bean Leaf Brew</p>
+              <p className="text-xs text-gray-500">Admin Panel</p>
+            </div>
+            <Link
+              href="/"
+              target="_blank"
+              className="flex min-h-11 flex-shrink-0 items-center rounded px-3 text-xs text-gray-300 hover:bg-gray-800 hover:text-white"
+            >
+              View site
+            </Link>
+          </div>
+          <nav aria-label="Admin navigation" className="scrollbar-hide flex gap-1 overflow-x-auto px-3 pb-2">
+            {nav}
+          </nav>
+          <div className="border-t border-gray-800 px-3 py-1">
+            <AdminLogout />
+          </div>
+        </header>
+        <main className="admin-main min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain bg-gray-950">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

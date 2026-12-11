@@ -35,8 +35,15 @@ export async function middleware(req: NextRequest) {
 
   const isPublicAdminPath =
     pathname.startsWith("/admin/login") || pathname.startsWith("/admin/reset");
+  const isSentryTestPath =
+    pathname === "/test-sentry-working" ||
+    pathname.startsWith("/test-sentry-working/");
 
-  if (pathname.startsWith("/admin") && !isPublicAdminPath && !validSession) {
+  if (
+    ((pathname.startsWith("/admin") && !isPublicAdminPath) ||
+      isSentryTestPath) &&
+    !validSession
+  ) {
     return NextResponse.redirect(new URL("/admin/login", req.url));
   }
 
@@ -48,5 +55,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/test-sentry-working/:path*"],
 };

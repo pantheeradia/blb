@@ -41,15 +41,15 @@ export default async function CustomersPage({
   if (search) baseParamsForPagination.set("q", search);
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 sm:p-6 lg:p-8">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-white text-2xl font-semibold">Customers</h1>
           <p className="text-gray-500 text-sm mt-0.5">
             {search ? `${total} result${total !== 1 ? "s" : ""} for "${search}"` : `${total.toLocaleString()} total`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <SearchInput
             placeholder="Search name, email, city…"
             defaultValue={search}
@@ -76,7 +76,7 @@ export default async function CustomersPage({
       ) : (
         <div className="bg-gray-900 border border-gray-800 rounded overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm whitespace-nowrap">
+            <table className="admin-data-table w-full text-sm whitespace-nowrap">
               <thead>
                 <tr className="border-b border-gray-800">
                   <th className="text-left text-gray-400 text-xs uppercase tracking-wider px-5 py-3">Name</th>

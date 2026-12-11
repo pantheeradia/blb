@@ -86,7 +86,7 @@ export async function PeriodCharts({ periodStart, periodEnd, periodLabel, groupB
 
   return (
     <>
-      <div className="flex items-center gap-6 mb-4 text-sm text-gray-400">
+      <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-400">
         <span>
           <span className="text-white font-medium">₹{periodRevenue.toLocaleString("en-IN")}</span> revenue
         </span>
@@ -99,11 +99,11 @@ export async function PeriodCharts({ periodStart, periodEnd, periodLabel, groupB
       <AnalyticsCharts data={chartData} groupByDay={groupByDay} periodLabel={periodLabel} />
 
       {topProducts.length > 0 && (
-        <div className="mt-8 bg-gray-900 border border-gray-800 rounded overflow-hidden">
+        <div className="mt-8 bg-gray-900 border border-gray-800 rounded overflow-x-auto">
           <div className="px-5 py-4 border-b border-gray-800">
             <h3 className="text-gray-300 text-sm font-medium">Top Products — {periodLabel}</h3>
           </div>
-          <table className="w-full text-sm">
+          <table className="admin-data-table w-full min-w-[32rem] text-sm">
             <thead>
               <tr className="border-b border-gray-800">
                 <th className="text-left text-gray-400 text-xs uppercase tracking-wider px-5 py-3">Product</th>

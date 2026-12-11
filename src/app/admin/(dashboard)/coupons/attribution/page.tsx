@@ -39,14 +39,14 @@ export default async function AttributionPage() {
   const totalOrders  = rows.reduce((s, r) => s + r.orders, 0);
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-6">
         <h1 className="text-white text-2xl font-semibold">Coupons</h1>
       </div>
 
       <CouponsTabs active="attribution" />
 
-      <div className="grid grid-cols-3 gap-4 mb-8">
+      <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         <div className="bg-gray-900 border border-gray-800 rounded p-5">
           <p className="text-gray-400 text-xs uppercase tracking-wider mb-2">Attributions</p>
           <p className="text-white text-2xl font-semibold">{rows.length}</p>
@@ -75,8 +75,8 @@ export default async function AttributionPage() {
           </Link>
         </div>
       ) : (
-        <div className="bg-gray-900 border border-gray-800 rounded overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="bg-gray-900 border border-gray-800 rounded overflow-x-auto">
+          <table className="admin-data-table w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-gray-800">
                 <th className="text-left text-gray-400 text-xs uppercase tracking-wider px-5 py-3">Attribution</th>

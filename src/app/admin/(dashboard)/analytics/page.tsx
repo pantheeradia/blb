@@ -80,11 +80,11 @@ export default async function AnalyticsPage({
   const monthLabel      = now.toLocaleString("default", { month: "short", year: "numeric" });
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <h1 className="text-white text-2xl font-semibold mb-8">Analytics</h1>
 
       {/* Key metrics - always current */}
-      <div className="grid grid-cols-2 gap-4 mb-8">
+      <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
         <div className="bg-gray-900 border border-gray-800 p-5 rounded">
           <p className="text-gray-400 text-xs uppercase tracking-wider mb-2">Avg Order Value</p>
           <p className="text-white text-2xl font-semibold">₹{aov.toLocaleString("en-IN")}</p>

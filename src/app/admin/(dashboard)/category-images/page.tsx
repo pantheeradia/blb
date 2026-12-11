@@ -19,7 +19,7 @@ export default function CategoryImagesPage() {
 
   if (loading) {
     return (
-      <div className="p-8 max-w-5xl">
+      <div className="max-w-5xl p-4 sm:p-6 lg:p-8">
         <p className="text-gray-400">Loading…</p>
       </div>
     );
@@ -30,7 +30,7 @@ export default function CategoryImagesPage() {
   }
 
   return (
-    <div className="p-8 max-w-5xl space-y-8">
+    <div className="max-w-5xl space-y-8 p-4 sm:p-6 lg:p-8">
       <div>
         <h1 className="text-white text-2xl font-semibold">Category Images</h1>
         <p className="text-gray-500 text-sm mt-1">
@@ -40,8 +40,8 @@ export default function CategoryImagesPage() {
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="bg-gray-900 border border-gray-800 rounded overflow-x-auto">
+        <table className="admin-data-table w-full min-w-[700px] text-sm">
           <thead>
             <tr className="border-b border-gray-800">
               <th className="text-left text-gray-400 text-xs uppercase tracking-wider px-5 py-3">Category</th>

@@ -53,7 +53,7 @@ function CustomTooltip({ active, payload, label, groupByDay }: any) {
 
 export function AnalyticsCharts({ data, groupByDay, periodLabel }: Props) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded p-5">
+    <div className="bg-gray-900 border border-gray-800 rounded p-3 sm:p-5">
       <h3 className="text-gray-300 text-sm font-medium mb-5">Revenue &amp; Orders — {periodLabel}</h3>
       <ResponsiveContainer width="100%" height={260}>
         <ComposedChart data={data} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
