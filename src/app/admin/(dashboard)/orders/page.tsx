@@ -86,10 +86,10 @@ export default async function OrdersPage({
   if (search) baseParamsForPagination.set("q", search);
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-6">
+    <div className="p-4 sm:p-6 lg:p-8">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-white text-2xl font-semibold">Orders</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
           <SearchInput
             placeholder="Search name, email, order ID…"
             defaultValue={search}
@@ -105,7 +105,7 @@ export default async function OrdersPage({
         </div>
       </div>
 
-      <div className="flex items-center gap-1 mb-6 border-b border-gray-800">
+      <div className="scrollbar-hide mb-6 flex gap-1 overflow-x-auto border-b border-gray-800">
         {STATUS_TABS.map((tab) => {
           const count = tab.key === "all" ? totalCount : (countMap[tab.key] ?? 0);
           const isActive = tab.key === activeTab;
@@ -168,8 +168,8 @@ export default async function OrdersPage({
           </p>
         </div>
       ) : (
-        <div className="bg-gray-900 border border-gray-800 rounded overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="bg-gray-900 border border-gray-800 rounded overflow-x-auto">
+        <table className="admin-data-table w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-gray-800">
                 <th className="text-left text-gray-400 text-xs uppercase tracking-wider px-5 py-3">Order</th>

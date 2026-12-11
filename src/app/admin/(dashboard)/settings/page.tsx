@@ -8,7 +8,7 @@ export default async function SettingsPage() {
   const rows = await db.select().from(settings).orderBy(settings.key);
 
   return (
-    <div className="p-8 max-w-4xl space-y-8">
+    <div className="max-w-4xl space-y-8 p-4 sm:p-6 lg:p-8">
       <div className="bg-gray-900 border border-gray-800 rounded p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-white text-lg font-semibold">Homepage Hero Images &amp; Video</h2>

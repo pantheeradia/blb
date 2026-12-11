@@ -79,13 +79,13 @@ export default async function ProductsPage({
   if (search) baseParamsForPagination.set("q", search);
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-6">
+    <div className="p-4 sm:p-6 lg:p-8">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-white text-2xl font-semibold">Products</h1>
           <p className="text-gray-500 text-xs mt-1">{total} product{total !== 1 ? "s" : ""}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <SearchInput
             placeholder="Search products…"
             defaultValue={search}
@@ -96,8 +96,8 @@ export default async function ProductsPage({
         </div>
       </div>
 
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-1 border-b border-gray-800">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="scrollbar-hide flex gap-1 overflow-x-auto border-b border-gray-800">
           {CATEGORY_TABS.map((tab) => {
             const count = tab.key === "all" ? totalProductCount : (categoryCount[tab.key] ?? 0);
             const isActive = tab.key === activeCategory;
@@ -123,7 +123,7 @@ export default async function ProductsPage({
           })}
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           {STOCK_OPTIONS.map((opt) => {
             const isActive = opt.key === activeStock;
             const href = `/admin/products?stock=${opt.key}${activeCategory !== "all" ? `&category=${activeCategory}` : ""}${search ? `&q=${encodeURIComponent(search)}` : ""}`;
@@ -165,8 +165,8 @@ export default async function ProductsPage({
           </p>
         </div>
       ) : (
-        <div className="bg-gray-900 border border-gray-800 rounded overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="bg-gray-900 border border-gray-800 rounded overflow-x-auto">
+          <table className="admin-data-table w-full min-w-[900px] text-sm">
             <thead>
               <tr className="border-b border-gray-800">
                 <th className="text-left text-gray-400 text-xs uppercase tracking-wider px-5 py-3">Product</th>

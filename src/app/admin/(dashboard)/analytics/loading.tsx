@@ -1,6 +1,6 @@
 export default function AnalyticsLoading() {
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="h-8 w-32 bg-gray-800 rounded mb-8 animate-pulse" />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {[0, 1, 2, 3].map((i) => (

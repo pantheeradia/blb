@@ -408,14 +408,14 @@ function ProductModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="bg-gray-900 border border-gray-700 rounded w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-gray-900 border border-gray-700 rounded w-full max-w-2xl max-h-[90dvh] overflow-y-auto">
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800">
           <h2 className="text-white font-semibold">{editId ? "Edit Product" : "New Product"}</h2>
           <button onClick={onClose} className="text-gray-500 hover:text-white">✕</button>
         </div>
 
         <div className="px-6 py-5 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className={labelCls}>Name *</label>
               <input className={inputCls} value={form.name} onChange={(e) => set("name", e.target.value)} />
@@ -426,7 +426,7 @@ function ProductModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className={labelCls}>Category *</label>
               <select className={inputCls} value={form.category} onChange={(e) => set("category", e.target.value)}>
@@ -459,7 +459,7 @@ function ProductModal({
             <textarea className={inputCls + " resize-none"} rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} />
           </div>
 
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {show.weight && (
               <div>
                 <label className={labelCls}>Weight</label>
@@ -508,7 +508,7 @@ function ProductModal({
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {show.notes && (
               <div>
                 <label className={labelCls}>Tasting Notes (comma-separated)</label>
@@ -541,7 +541,7 @@ function ProductModal({
                 ) : (
                   <div className="space-y-2">
                     {form.weightOptions.map((w, i) => (
-                      <div key={i} className="flex items-center gap-2">
+                      <div key={i} className="flex min-w-0 flex-wrap items-center gap-2">
                         <input
                           className={inputCls + " flex-1"}
                           value={w.label}
@@ -621,7 +621,7 @@ function ProductModal({
             />
           )}
 
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-x-6 gap-y-3">
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked={form.inStock} onChange={(e) => set("inStock", e.target.checked)} className="w-4 h-4 rounded accent-amber-500" />
               <span className="text-gray-300 text-sm">In Stock</span>

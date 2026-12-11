@@ -28,11 +28,11 @@ export function Pagination({ page, totalPages, total, pageSize, pathname, basePa
   const end = Math.min(page * pageSize, total);
 
   return (
-    <div className="flex items-center justify-between px-5 py-3 border-t border-gray-800">
+    <div className="flex flex-col items-start gap-3 border-t border-gray-800 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
       <span className="text-gray-500 text-xs">
         {start.toLocaleString()}–{end.toLocaleString()} of {total.toLocaleString()}
       </span>
-      <div className="flex items-center gap-1">
+      <div className="scrollbar-hide flex max-w-full items-center gap-1 overflow-x-auto">
         {page > 1 && (
           <Link href={url(page - 1)} className="text-gray-400 hover:text-white text-xs px-3 py-1.5 bg-gray-800 rounded border border-gray-700 transition-colors">
             ← Prev

@@ -58,7 +58,7 @@ export default async function AdminDashboard() {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <h1 className="text-white text-2xl font-semibold mb-8">Dashboard</h1>
 
       <div className="mb-10">
@@ -79,8 +79,8 @@ export default async function AdminDashboard() {
       {allOrders.length === 0 ? (
         <p className="text-gray-500 text-sm">No orders yet.</p>
       ) : (
-        <div className="bg-gray-900 border border-gray-800 rounded overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="bg-gray-900 border border-gray-800 rounded overflow-x-auto">
+          <table className="admin-data-table w-full min-w-[560px] text-sm">
             <thead>
               <tr className="border-b border-gray-800">
                 <th className="text-left text-gray-400 text-xs uppercase tracking-wider px-5 py-3">Order ID</th>
