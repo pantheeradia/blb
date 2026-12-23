@@ -19,6 +19,8 @@ export interface HeroConfig {
   videoUrl: string;
   videoPoster: string;
   videoEnabled: boolean;
+  // Number of image slides that appear before the video slide.
+  videoPosition: number;
   images: HeroImage[];
   // Optional text shown on top of the video slide only.
   videoOverlay?: HeroOverlay;
@@ -49,6 +51,7 @@ export const DEFAULT_HERO_CONFIG: HeroConfig = {
   videoUrl: DEFAULT_HERO_VIDEO_URL,
   videoPoster: DEFAULT_HERO_VIDEO_POSTER,
   videoEnabled: true,
+  videoPosition: 0,
   images: DEFAULT_HERO_IMAGES,
   videoOverlay: DEFAULT_HERO_OVERLAY,
 };
@@ -111,6 +114,10 @@ export function parseHeroConfig(raw: string | null | undefined): HeroConfig {
 
     const videoEnabled =
       typeof parsed.videoEnabled === "boolean" ? parsed.videoEnabled : true;
+    const videoPosition =
+      typeof parsed.videoPosition === "number" && Number.isFinite(parsed.videoPosition)
+        ? Math.max(0, Math.trunc(parsed.videoPosition))
+        : 0;
 
     const videoOverlay = parseHeroOverlay(parsed.videoOverlay);
 
@@ -139,6 +146,7 @@ export function parseHeroConfig(raw: string | null | undefined): HeroConfig {
         videoUrl: videoUrl || DEFAULT_HERO_VIDEO_URL,
         videoPoster: videoPoster || DEFAULT_HERO_VIDEO_POSTER,
         videoEnabled,
+        videoPosition: 0,
         images: DEFAULT_HERO_IMAGES,
         videoOverlay,
       };
@@ -148,6 +156,7 @@ export function parseHeroConfig(raw: string | null | undefined): HeroConfig {
       videoUrl,
       videoPoster,
       videoEnabled,
+      videoPosition: Math.min(videoPosition, images.length),
       images,
       videoOverlay,
     };

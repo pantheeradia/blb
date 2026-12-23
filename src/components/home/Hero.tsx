@@ -27,20 +27,37 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
     config.videoPoster.trim() || images[0]?.src || DEFAULT_HERO_VIDEO_POSTER;
   const videoMime = inferVideoMimeType(videoUrl);
 
-  const slideCount = (hasVideo ? 1 : 0) + images.length;
+  type HeroSlide =
+    | { kind: "video" }
+    | { kind: "image"; image: (typeof images)[number]; imageIndex: number };
+
+  const videoPosition = Math.max(
+    0,
+    Math.min(config.videoPosition ?? 0, images.length)
+  );
+  const slides: HeroSlide[] = [];
+  images.forEach((image, imageIndex) => {
+    if (hasVideo && imageIndex === videoPosition) slides.push({ kind: "video" });
+    slides.push({ kind: "image", image, imageIndex });
+  });
+  if (hasVideo && videoPosition >= images.length) slides.push({ kind: "video" });
+
+  const slideCount = slides.length;
   const [activeSlide, setActiveSlide] = useState(0);
   const [videoLoading, setVideoLoading] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const currentSlide = slideCount > 0 ? activeSlide % slideCount : 0;
+  const currentMedia = slides[currentSlide];
 
   // Each slide (the video, or any individual image) can carry its own
   // optional overlay text — never a single caption shared by every slide.
   const overlay =
-    hasVideo && currentSlide === 0
+    currentMedia?.kind === "video"
       ? config.videoOverlay ?? DEFAULT_HERO_OVERLAY
-      : images[hasVideo ? currentSlide - 1 : currentSlide]?.overlay ??
-        DEFAULT_HERO_OVERLAY;
+      : currentMedia?.kind === "image"
+        ? currentMedia.image.overlay ?? DEFAULT_HERO_OVERLAY
+        : DEFAULT_HERO_OVERLAY;
   const overlayLines = heroOverlayLines(overlay);
   const showOverlay = overlay.enabled && overlayLines.length > 0;
 
@@ -59,12 +76,12 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !hasVideo) return;
-    if (currentSlide === 0) {
+    if (currentMedia?.kind === "video") {
       void video.play().catch(() => setVideoLoading(false));
     } else {
       video.pause();
     }
-  }, [currentSlide, hasVideo, videoUrl]);
+  }, [currentMedia, hasVideo, videoUrl]);
 
   return (
     <section
@@ -83,44 +100,43 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
             className="hero-slides absolute inset-0 flex will-change-transform"
             style={{ transform: `translateX(-${currentSlide * 100}%)` }}
           >
-            {hasVideo && (
-              <div
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`1 of ${slideCount}`}
-                aria-hidden={currentSlide !== 0}
-                className="relative h-full w-full shrink-0"
-              >
-                <video
-                  key={videoUrl}
-                  ref={videoRef}
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  poster={videoPoster}
-                  aria-label="Bean Leaf Brew coffee video"
-                  className="absolute inset-0 h-full w-full object-cover"
-                  onCanPlay={() => setVideoLoading(false)}
-                  onPlaying={() => setVideoLoading(false)}
-                  onWaiting={() => setVideoLoading(true)}
-                  onError={() => setVideoLoading(false)}
-                >
-                  <source src={videoUrl} type={videoMime} />
-                </video>
-                {videoLoading && currentSlide === 0 && (
-                  <span role="status" className="absolute right-6 top-6 text-white">
-                    <LoaderCircle size={20} className="animate-spin motion-reduce:animate-none" />
-                    <span className="sr-only">Loading video...</span>
-                  </span>
-                )}
-              </div>
-            )}
-            {images.map((image, index) => {
-              const slideIndex = hasVideo ? index + 1 : index;
-              return (
+            {slides.map((slide, slideIndex) =>
+              slide.kind === "video" ? (
                 <div
-                  key={`${image.src}-${index}`}
+                  key="hero-video"
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${slideIndex + 1} of ${slideCount}`}
+                  aria-hidden={slideIndex !== currentSlide}
+                  className="relative h-full w-full shrink-0"
+                >
+                  <video
+                    key={videoUrl}
+                    ref={videoRef}
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    poster={videoPoster}
+                    aria-label="Bean Leaf Brew coffee video"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    onCanPlay={() => setVideoLoading(false)}
+                    onPlaying={() => setVideoLoading(false)}
+                    onWaiting={() => setVideoLoading(true)}
+                    onError={() => setVideoLoading(false)}
+                  >
+                    <source src={videoUrl} type={videoMime} />
+                  </video>
+                  {videoLoading && slideIndex === currentSlide && (
+                    <span role="status" className="absolute right-6 top-6 text-white">
+                      <LoaderCircle size={20} className="animate-spin motion-reduce:animate-none" />
+                      <span className="sr-only">Loading video...</span>
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <div
+                  key={`${slide.image.src}-${slide.imageIndex}`}
                   role="group"
                   aria-roledescription="slide"
                   aria-label={`${slideIndex + 1} of ${slideCount}`}
@@ -128,16 +144,16 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
                   className="relative h-full w-full shrink-0"
                 >
                   <Image
-                    src={image.src}
-                    alt={image.alt}
+                    src={slide.image.src}
+                    alt={slide.image.alt}
                     fill
-                    preload={index === 0}
+                    preload={slide.imageIndex === 0}
                     sizes="100vw"
                     className="object-cover object-[center_55%]"
                   />
                 </div>
-              );
-            })}
+              )
+            )}
           </div>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-espresso-brown/60 to-transparent" />
         </div>
@@ -172,42 +188,28 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
             aria-label="Choose hero slide"
             className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center rounded-full bg-espresso-brown/35 px-1 backdrop-blur-sm"
           >
-            {hasVideo && (
+            {slides.map((slide, slideIndex) => (
               <button
+                key={slide.kind === "video" ? "dot-video" : `dot-${slide.imageIndex}`}
                 type="button"
-                aria-label="Show video"
-                aria-pressed={currentSlide === 0}
-                onClick={() => setActiveSlide(0)}
+                aria-label={
+                  slide.kind === "video"
+                    ? "Show video"
+                    : `Show image ${slide.imageIndex + 1}: ${slide.image.alt}`
+                }
+                aria-pressed={slideIndex === currentSlide}
+                onClick={() => setActiveSlide(slideIndex)}
                 className="flex h-7 w-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-lilac-light"
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                    currentSlide === 0 ? "bg-beige" : "bg-white/60 hover:bg-white"
+                    slideIndex === currentSlide
+                      ? "bg-beige"
+                      : "bg-white/60 hover:bg-white"
                   }`}
                 />
               </button>
-            )}
-            {images.map((image, index) => {
-              const slideIndex = hasVideo ? index + 1 : index;
-              return (
-                <button
-                  key={`${image.src}-${index}`}
-                  type="button"
-                  aria-label={`Show image ${index + 1}: ${image.alt}`}
-                  aria-pressed={slideIndex === currentSlide}
-                  onClick={() => setActiveSlide(slideIndex)}
-                  className="flex h-7 w-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-lilac-light"
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                      slideIndex === currentSlide
-                          ? "bg-beige"
-                        : "bg-white/60 hover:bg-white"
-                    }`}
-                  />
-                </button>
-              );
-            })}
+            ))}
           </div>
         )}
       </div>
