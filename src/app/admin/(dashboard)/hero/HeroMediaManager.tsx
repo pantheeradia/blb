@@ -399,7 +399,7 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
           <div>
             <h2 className="text-white text-lg font-semibold">Hero Video</h2>
             <p className="text-gray-500 text-xs mt-0.5">
-              Displayed as the first slide in the homepage hero carousel when enabled.
+              Position this video among the hero images using the controls below.
             </p>
           </div>
           <div className="flex items-center gap-4">
@@ -419,6 +419,37 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
                 Show video slide on homepage
               </span>
             </label>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={!config.videoEnabled || (config.videoPosition ?? 0) <= 0}
+                onClick={() =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    videoPosition: Math.max(0, (prev.videoPosition ?? 0) - 1),
+                  }))
+                }
+                className="text-xs bg-gray-800 hover:bg-gray-700 disabled:opacity-40 text-gray-300 border border-gray-700 px-2 py-1 rounded"
+              >
+                ← Move video earlier
+              </button>
+              <span className="text-xs text-gray-400 whitespace-nowrap">
+                Position {(config.videoPosition ?? 0) + 1} of {config.images.length + 1}
+              </span>
+              <button
+                type="button"
+                disabled={!config.videoEnabled || (config.videoPosition ?? 0) >= config.images.length}
+                onClick={() =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    videoPosition: Math.min(prev.images.length, (prev.videoPosition ?? 0) + 1),
+                  }))
+                }
+                className="text-xs bg-gray-800 hover:bg-gray-700 disabled:opacity-40 text-gray-300 border border-gray-700 px-2 py-1 rounded"
+              >
+                Move video later →
+              </button>
+            </div>
             <button
               type="button"
               onClick={() =>
@@ -427,6 +458,7 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
                   videoUrl: DEFAULT_HERO_VIDEO_URL,
                   videoPoster: DEFAULT_HERO_VIDEO_POSTER,
                   videoEnabled: true,
+                  videoPosition: 0,
                 }))
               }
               className="text-xs text-gray-400 hover:text-amber-400 underline"

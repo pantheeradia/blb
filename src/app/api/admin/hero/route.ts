@@ -41,7 +41,6 @@ async function handleSave(req: NextRequest) {
 
     const videoEnabled =
       typeof body.videoEnabled === "boolean" ? body.videoEnabled : true;
-
     const rawImages = Array.isArray(body.images) ? body.images : [];
     const images: HeroImage[] = rawImages
       .filter(
@@ -61,6 +60,10 @@ async function handleSave(req: NextRequest) {
       }));
 
     const videoOverlay = parseHeroOverlay(body.videoOverlay);
+    const videoPosition =
+      typeof body.videoPosition === "number" && Number.isFinite(body.videoPosition)
+        ? Math.max(0, Math.min(images.length, Math.trunc(body.videoPosition)))
+        : 0;
 
     const hasActiveVideo = videoEnabled && videoUrl.length > 0;
     if (!hasActiveVideo && images.length === 0) {
@@ -77,6 +80,7 @@ async function handleSave(req: NextRequest) {
       videoUrl,
       videoPoster,
       videoEnabled,
+      videoPosition: Math.min(videoPosition, images.length),
       images,
       videoOverlay,
     };
