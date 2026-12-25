@@ -736,3 +736,30 @@ button:not(:disabled) {
   border-color: rgb(245 158 11 / 0.28);
 }
 
+/* Admin chrome (sidebar / mobile header) must never appear in printouts. */
+@media print {
+  .admin-shell {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .admin-sidebar,
+  .admin-mobile-header {
+    display: none !important;
+  }
+
+  .admin-shell-content {
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  .admin-main {
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+}
+

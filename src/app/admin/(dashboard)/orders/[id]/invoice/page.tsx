@@ -126,10 +126,6 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         @media print {
           .no-print { display: none !important; }
           .page { padding: 8mm 10mm; }
-          /* Hide dashboard sidebar and reset fixed layout for printing */
-          body > div { position: static !important; overflow: visible !important; background: #fff !important; display: block !important; }
-          body > div > aside { display: none !important; }
-          body > div > main { overflow: visible !important; background: #fff !important; }
         }
         h1.invoice-title {
           font-size: 14pt;

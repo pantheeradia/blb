@@ -9,6 +9,9 @@ export interface HeroOverlay {
 
 export interface HeroImage {
   src: string;
+  // Optional separate image shown on mobile screens (under md breakpoint).
+  // Falls back to `src` when not set.
+  mobileSrc?: string;
   alt: string;
   // Optional text shown on top of THIS image only (left-aligned).
   // Each image/video can have its own text, or none at all.
@@ -17,6 +20,9 @@ export interface HeroImage {
 
 export interface HeroConfig {
   videoUrl: string;
+  // Optional separate video for mobile screens (under md breakpoint).
+  // Falls back to videoUrl when not set.
+  mobileVideoUrl: string;
   videoPoster: string;
   videoEnabled: boolean;
   // Number of image slides that appear before the video slide.
@@ -49,6 +55,7 @@ export const DEFAULT_HERO_IMAGES: HeroImage[] = [
 
 export const DEFAULT_HERO_CONFIG: HeroConfig = {
   videoUrl: DEFAULT_HERO_VIDEO_URL,
+  mobileVideoUrl: "",
   videoPoster: DEFAULT_HERO_VIDEO_POSTER,
   videoEnabled: true,
   videoPosition: 0,
@@ -107,6 +114,11 @@ export function parseHeroConfig(raw: string | null | undefined): HeroConfig {
         ? parsed.videoUrl.trim()
         : DEFAULT_HERO_VIDEO_URL;
 
+    const mobileVideoUrl =
+      typeof parsed.mobileVideoUrl === "string"
+        ? parsed.mobileVideoUrl.trim()
+        : "";
+
     const videoPoster =
       typeof parsed.videoPoster === "string"
         ? parsed.videoPoster.trim()
@@ -132,6 +144,10 @@ export function parseHeroConfig(raw: string | null | undefined): HeroConfig {
           )
           .map((item, idx) => ({
             src: item.src.trim(),
+            mobileSrc:
+              typeof item.mobileSrc === "string" && item.mobileSrc.trim().length > 0
+                ? item.mobileSrc.trim()
+                : undefined,
             alt:
               typeof item.alt === "string" && item.alt.trim().length > 0
                 ? item.alt.trim()
@@ -144,6 +160,7 @@ export function parseHeroConfig(raw: string | null | undefined): HeroConfig {
     if (!hasActiveVideo && images.length === 0) {
       return {
         videoUrl: videoUrl || DEFAULT_HERO_VIDEO_URL,
+        mobileVideoUrl,
         videoPoster: videoPoster || DEFAULT_HERO_VIDEO_POSTER,
         videoEnabled,
         videoPosition: 0,
@@ -154,6 +171,7 @@ export function parseHeroConfig(raw: string | null | undefined): HeroConfig {
 
     return {
       videoUrl,
+      mobileVideoUrl,
       videoPoster,
       videoEnabled,
       videoPosition: Math.min(videoPosition, images.length),

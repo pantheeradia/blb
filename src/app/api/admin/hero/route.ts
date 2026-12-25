@@ -34,6 +34,9 @@ async function handleSave(req: NextRequest) {
         ? body.videoUrl.trim()
         : DEFAULT_HERO_VIDEO_URL;
 
+    const mobileVideoUrl =
+      typeof body.mobileVideoUrl === "string" ? body.mobileVideoUrl.trim() : "";
+
     const videoPoster =
       typeof body.videoPoster === "string"
         ? body.videoPoster.trim()
@@ -52,6 +55,10 @@ async function handleSave(req: NextRequest) {
       )
       .map((item, idx) => ({
         src: item.src.trim(),
+        mobileSrc:
+          typeof item.mobileSrc === "string" && item.mobileSrc.trim().length > 0
+            ? item.mobileSrc.trim()
+            : undefined,
         alt:
           typeof item.alt === "string" && item.alt.trim().length > 0
             ? item.alt.trim()
@@ -78,6 +85,7 @@ async function handleSave(req: NextRequest) {
 
     const config: HeroConfig = {
       videoUrl,
+      mobileVideoUrl,
       videoPoster,
       videoEnabled,
       videoPosition: Math.min(videoPosition, images.length),
