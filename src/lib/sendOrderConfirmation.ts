@@ -1,17 +1,21 @@
 import nodemailer from "nodemailer";
 import { esc } from "@/lib/htmlEscape";
+import { buildOrderTrackingUrl } from "@/lib/orderTracking";
 
 export async function sendOrderConfirmation({
   customer,
   orderId,
   orderNumber,
   paymentId,
+  baseUrl,
 }: {
   customer: { name: string; email: string; address: string; city: string; pincode: string };
   orderId: string;
   orderNumber: string;
   paymentId: string;
+  baseUrl?: string;
 }) {
+  const trackingUrl = buildOrderTrackingUrl(orderId, baseUrl);
   const { db } = await import("@/db/client");
   const { orderItems } = await import("@/db/schema");
   const { eq } = await import("drizzle-orm");
@@ -56,9 +60,13 @@ export async function sendOrderConfirmation({
           <p><strong>Delivery to:</strong><br/>${esc(customer.address)}, ${esc(customer.city)} ${esc(customer.pincode)}</p>
           <p style="color: #8B5E3C; font-size: 13px;">Payment ID: ${esc(paymentId)}</p>
           <p>We'll ship your order within 1-2 business days. Anytime. Anywhere.</p>
+          <div style="text-align: center; margin: 28px 0 16px;">
+            <a href="${esc(trackingUrl)}" style="display: inline-block; background: #1A0E08; color: #F7F0E6; text-decoration: none; padding: 14px 28px; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; border-radius: 4px;">Track Your Order</a>
+          </div>
+          <p style="color: #8B5E3C; font-size: 12px; text-align: center; margin: 0 0 20px;">Follow your order status anytime using the button above.</p>
           <p style="color: #C9953C;">— Team Bean Leaf Brew</p>
         </div>
       </div>`,
-    text: `Order confirmed!\n\n${itemLines}\n\nTotal: ₹${total}\n\nDelivery to: ${customer.address}, ${customer.city}`,
+    text: `Order confirmed!\n\n${itemLines}\n\nTotal: ₹${total}\n\nDelivery to: ${customer.address}, ${customer.city}\n\nTrack your order: ${trackingUrl}`,
   });
 }

@@ -6,6 +6,7 @@ import { orders, orderItems, orderNotes } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { esc } from "@/lib/htmlEscape";
 import { enqueueBackgroundJob } from "@/lib/backgroundJobs";
+import { buildOrderTrackingUrl } from "@/lib/orderTracking";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const unauth = await requireAdmin();
@@ -66,6 +67,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
           items,
           customerNotes: visibleNotes.map((n) => n.note),
           newNote: noteType === "customer" && note?.trim() ? note.trim() : null,
+          baseUrl: req.nextUrl.origin,
         })
       );
     }
@@ -79,12 +81,15 @@ async function sendDispatchEmail({
   items,
   customerNotes,
   newNote,
+  baseUrl,
 }: {
   order: { id: string; paymentId: string; customerName: string; customerEmail: string; customerPhone: string; address: string; city: string; state: string; pincode: string; total: number; trackingRef: string | null; trackingVendor: string | null };
   items: Array<{ productName: string; price: number; quantity: number }>;
   customerNotes: string[];
   newNote: string | null;
+  baseUrl?: string;
 }) {
+  const trackingUrl = buildOrderTrackingUrl(order.id, baseUrl);
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT ?? 587),
@@ -146,6 +151,10 @@ async function sendDispatchEmail({
 
           <p style="margin-top:20px"><strong>Delivery to:</strong><br/>${esc(order.address)}, ${esc(order.city)}, ${esc(order.state)} - ${esc(order.pincode)}</p>
           <p>Expected delivery: 3-5 business days.</p>
+          <div style="text-align:center;margin:28px 0 16px">
+            <a href="${esc(trackingUrl)}" style="display:inline-block;background:#1A0E08;color:#F7F0E6;text-decoration:none;padding:14px 28px;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;border-radius:4px">Track Your Order</a>
+          </div>
+          <p style="color:#8B5E3C;font-size:12px;text-align:center;margin:0 0 20px">Follow your order status anytime using the button above.</p>
           <p style="color:#C9953C">— Team Bean Leaf Brew</p>
         </div>
       </div>`,

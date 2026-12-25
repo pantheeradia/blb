@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
       console.log("Order created via webhook:", result.orderNumber);
       if (result.created) {
         enqueueBackgroundJob("order-confirmation-email", () =>
-          sendOrderConfirmation({ customer, orderId: razorpayOrderId, orderNumber: result.orderNumber, paymentId: razorpayPaymentId })
+          sendOrderConfirmation({ customer, orderId: razorpayOrderId, orderNumber: result.orderNumber, paymentId: razorpayPaymentId, baseUrl: req.nextUrl.origin })
         );
       }
     } else {
