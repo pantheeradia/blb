@@ -8,6 +8,7 @@ import { generateOrderNumber } from "@/lib/orderNumber";
 import { resolveLineOptions } from "@/lib/productOptions";
 import { INSTANT_PREMIX_CATEGORY, parseInstantPremixOptions } from "@/lib/instantPremixOptions";
 import { enqueueBackgroundJob } from "@/lib/backgroundJobs";
+import { buildOrderTrackingUrl } from "@/lib/orderTracking";
 
 export async function POST(req: NextRequest) {
   try {
@@ -199,7 +200,7 @@ export async function POST(req: NextRequest) {
     }
 
     enqueueBackgroundJob("free-order-confirmation-email", () =>
-      sendOrderConfirmation({ customer, lineItems, orderId, orderNumber, paymentId, discount })
+      sendOrderConfirmation({ customer, lineItems, orderId, orderNumber, paymentId, discount, baseUrl: req.nextUrl.origin })
     );
 
     return NextResponse.json({ success: true });
@@ -216,6 +217,7 @@ async function sendOrderConfirmation({
   orderNumber,
   paymentId,
   discount,
+  baseUrl,
 }: {
   customer: { name: string; email: string; address: string; city: string; pincode: string };
   lineItems: Array<{ productName: string; price: number; quantity: number; selectedWeight?: string | null; brewingEquipment?: string | null }>;
@@ -223,7 +225,9 @@ async function sendOrderConfirmation({
   orderNumber: string;
   paymentId: string;
   discount: number;
+  baseUrl?: string;
 }) {
+  const trackingUrl = buildOrderTrackingUrl(orderId, baseUrl);
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT ?? 587),
@@ -265,9 +269,13 @@ async function sendOrderConfirmation({
           <p><strong>Delivery to:</strong><br/>${esc(customer.address)}, ${esc(customer.city)} ${esc(customer.pincode)}</p>
           <p style="color: #8B5E3C; font-size: 13px;">Payment ID: ${esc(paymentId)}</p>
           <p>We'll ship your order within 1-2 business days. Anytime. Anywhere.</p>
+          <div style="text-align: center; margin: 28px 0 16px;">
+            <a href="${esc(trackingUrl)}" style="display: inline-block; background: #1A0E08; color: #F7F0E6; text-decoration: none; padding: 14px 28px; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; border-radius: 4px;">Track Your Order</a>
+          </div>
+          <p style="color: #8B5E3C; font-size: 12px; text-align: center; margin: 0 0 20px;">Follow your order status anytime using the button above.</p>
           <p style="color: #C9953C;">— Team Bean Leaf Brew</p>
         </div>
       </div>`,
-    text: `Order confirmed!\n\n${itemLines}\n\nSubtotal: ₹${subtotal}\nDiscount: -₹${discount}\nTotal: ₹0\n\nDelivery to: ${customer.address}, ${customer.city}`,
+    text: `Order confirmed!\n\n${itemLines}\n\nSubtotal: ₹${subtotal}\nDiscount: -₹${discount}\nTotal: ₹0\n\nDelivery to: ${customer.address}, ${customer.city}\n\nTrack your order: ${trackingUrl}`,
   });
 }

@@ -17,6 +17,7 @@ import {
 export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) {
   const hasVideo = Boolean(config.videoEnabled && config.videoUrl.trim());
   const videoUrl = config.videoUrl.trim();
+  const mobileVideoUrl = (config.mobileVideoUrl ?? "").trim();
   const images =
     config.images.length > 0
       ? config.images
@@ -26,6 +27,9 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
   const videoPoster =
     config.videoPoster.trim() || images[0]?.src || DEFAULT_HERO_VIDEO_POSTER;
   const videoMime = inferVideoMimeType(videoUrl);
+  const mobileVideoMime = mobileVideoUrl
+    ? inferVideoMimeType(mobileVideoUrl)
+    : undefined;
 
   type HeroSlide =
     | { kind: "video" }
@@ -81,7 +85,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
     } else {
       video.pause();
     }
-  }, [currentMedia, hasVideo, videoUrl]);
+  }, [currentMedia, hasVideo, videoUrl, mobileVideoUrl]);
 
   return (
     <section
@@ -92,7 +96,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
       <h1 className="sr-only">
         Bean Leaf Brew — Specialty Coffee Roasted in Whitefield, Bengaluru
       </h1>
-      <div className="relative min-h-[440px] sm:min-h-[480px] md:h-[66dvh] md:min-h-[520px] md:max-h-[700px]">
+      <div className="relative aspect-[4/3] max-h-[360px] w-full md:aspect-auto md:h-[66dvh] md:min-h-[520px] md:max-h-[700px]">
         <div className="absolute inset-0">
           <div
             // hero-slides (globals.css) forces the transition to always
@@ -100,41 +104,59 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
             className="hero-slides absolute inset-0 flex will-change-transform"
             style={{ transform: `translateX(-${currentSlide * 100}%)` }}
           >
-            {slides.map((slide, slideIndex) =>
-              slide.kind === "video" ? (
-                <div
-                  key="hero-video"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`${slideIndex + 1} of ${slideCount}`}
-                  aria-hidden={slideIndex !== currentSlide}
-                  className="relative h-full w-full shrink-0"
-                >
-                  <video
-                    key={videoUrl}
-                    ref={videoRef}
-                    muted
-                    loop
-                    playsInline
-                    preload="auto"
-                    poster={videoPoster}
-                    aria-label="Bean Leaf Brew coffee video"
-                    className="absolute inset-0 h-full w-full object-cover"
-                    onCanPlay={() => setVideoLoading(false)}
-                    onPlaying={() => setVideoLoading(false)}
-                    onWaiting={() => setVideoLoading(true)}
-                    onError={() => setVideoLoading(false)}
+            {slides.map((slide, slideIndex) => {
+              if (slide.kind === "video") {
+                return (
+                  <div
+                    key="hero-video"
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`${slideIndex + 1} of ${slideCount}`}
+                    aria-hidden={slideIndex !== currentSlide}
+                    className="relative h-full w-full shrink-0"
                   >
-                    <source src={videoUrl} type={videoMime} />
-                  </video>
-                  {videoLoading && slideIndex === currentSlide && (
-                    <span role="status" className="absolute right-6 top-6 text-white">
-                      <LoaderCircle size={20} className="animate-spin motion-reduce:animate-none" />
-                      <span className="sr-only">Loading video...</span>
-                    </span>
-                  )}
-                </div>
-              ) : (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 scale-110 bg-cover bg-center blur-xl brightness-75 md:hidden"
+                      style={{ backgroundImage: `url(${JSON.stringify(videoPoster)})` }}
+                    />
+                    <video
+                      key={`${videoUrl}|${mobileVideoUrl}`}
+                      ref={videoRef}
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      poster={videoPoster}
+                      aria-label="Bean Leaf Brew coffee video"
+                      className="absolute inset-0 h-full w-full object-contain md:object-cover"
+                      onCanPlay={() => setVideoLoading(false)}
+                      onPlaying={() => setVideoLoading(false)}
+                      onWaiting={() => setVideoLoading(true)}
+                      onError={() => setVideoLoading(false)}
+                    >
+                      {mobileVideoUrl && (
+                        <source
+                          media="(max-width: 767px)"
+                          src={mobileVideoUrl}
+                          type={mobileVideoMime}
+                        />
+                      )}
+                      <source src={videoUrl} type={videoMime} />
+                    </video>
+                    {videoLoading && slideIndex === currentSlide && (
+                      <span role="status" className="absolute right-6 top-6 text-white">
+                        <LoaderCircle size={20} className="animate-spin motion-reduce:animate-none" />
+                        <span className="sr-only">Loading video...</span>
+                      </span>
+                    )}
+                  </div>
+                );
+              }
+
+              const mobileSrc = slide.image.mobileSrc?.trim() || slide.image.src;
+              const hasSeparateMobile = mobileSrc !== slide.image.src;
+              return (
                 <div
                   key={`${slide.image.src}-${slide.imageIndex}`}
                   role="group"
@@ -143,17 +165,43 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
                   aria-hidden={slideIndex !== currentSlide}
                   className="relative h-full w-full shrink-0"
                 >
-                  <Image
-                    src={slide.image.src}
-                    alt={slide.image.alt}
-                    fill
-                    preload={slide.imageIndex === 0}
-                    sizes="100vw"
-                    className="object-cover object-[center_55%]"
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 scale-110 bg-cover bg-center blur-xl brightness-75 md:hidden"
+                    style={{ backgroundImage: `url(${JSON.stringify(mobileSrc)})` }}
                   />
+                  {hasSeparateMobile ? (
+                    <>
+                      <Image
+                        src={slide.image.src}
+                        alt={slide.image.alt}
+                        fill
+                        preload={slide.imageIndex === 0}
+                        sizes="100vw"
+                        className="hidden object-cover object-[center_55%] md:block"
+                      />
+                      <Image
+                        src={mobileSrc}
+                        alt={slide.image.alt}
+                        fill
+                        preload={slide.imageIndex === 0}
+                        sizes="100vw"
+                        className="object-contain md:hidden"
+                      />
+                    </>
+                  ) : (
+                    <Image
+                      src={slide.image.src}
+                      alt={slide.image.alt}
+                      fill
+                      preload={slide.imageIndex === 0}
+                      sizes="100vw"
+                      className="object-contain md:object-cover md:object-[center_55%]"
+                    />
+                  )}
                 </div>
-              )
-            )}
+              );
+            })}
           </div>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-espresso-brown/60 to-transparent" />
         </div>

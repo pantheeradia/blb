@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
 
     if (result.created) {
       enqueueBackgroundJob("order-confirmation-email", () =>
-        sendOrderConfirmation({ customer, orderId: razorpay_order_id, orderNumber: result.orderNumber, paymentId: razorpay_payment_id })
+        sendOrderConfirmation({ customer, orderId: razorpay_order_id, orderNumber: result.orderNumber, paymentId: razorpay_payment_id, baseUrl: req.nextUrl.origin })
       );
     }
 

@@ -30,9 +30,12 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
   // Upload states
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [videoUploadProgress, setVideoUploadProgress] = useState<number | null>(null);
+  const [uploadingMobileVideo, setUploadingMobileVideo] = useState(false);
+  const [mobileVideoUploadProgress, setMobileVideoUploadProgress] = useState<number | null>(null);
   const [uploadingPoster, setUploadingPoster] = useState(false);
   const [uploadingImages, setUploadingImages] = useState(false);
   const [replacingIndex, setReplacingIndex] = useState<number | null>(null);
+  const [replacingMobileIndex, setReplacingMobileIndex] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState("");
 
   // Add image by URL state
@@ -41,9 +44,11 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
   const [showAddUrl, setShowAddUrl] = useState(false);
 
   const videoInputRef = useRef<HTMLInputElement>(null);
+  const mobileVideoInputRef = useRef<HTMLInputElement>(null);
   const posterInputRef = useRef<HTMLInputElement>(null);
   const addImagesInputRef = useRef<HTMLInputElement>(null);
   const replaceImageInputRef = useRef<HTMLInputElement>(null);
+  const replaceMobileImageInputRef = useRef<HTMLInputElement>(null);
 
   const hasChanges = JSON.stringify(config) !== JSON.stringify(savedConfig);
 
@@ -107,6 +112,32 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
       setUploadingVideo(false);
       setVideoUploadProgress(null);
       if (videoInputRef.current) videoInputRef.current.value = "";
+    }
+  }
+
+  async function handleMobileVideoFile(files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    setUploadingMobileVideo(true);
+    setMobileVideoUploadProgress(0);
+    setUploadError("");
+    try {
+      const url = await uploadFile(file, (pct) =>
+        setMobileVideoUploadProgress(pct)
+      );
+      setConfig((prev) => ({
+        ...prev,
+        mobileVideoUrl: url,
+        videoEnabled: true,
+      }));
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Failed to upload mobile video."
+      );
+    } finally {
+      setUploadingMobileVideo(false);
+      setMobileVideoUploadProgress(null);
+      if (mobileVideoInputRef.current) mobileVideoInputRef.current.value = "";
     }
   }
 
@@ -186,6 +217,33 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
       setUploadingImages(false);
       setReplacingIndex(null);
       if (replaceImageInputRef.current) replaceImageInputRef.current.value = "";
+    }
+  }
+
+  async function handleReplaceMobileImageFile(files: FileList | null) {
+    const file = files?.[0];
+    if (!file || replacingMobileIndex === null) return;
+    const targetIdx = replacingMobileIndex;
+    setUploadingImages(true);
+    setUploadError("");
+    try {
+      const url = await uploadFile(file);
+      setConfig((prev) => ({
+        ...prev,
+        images: prev.images.map((img, i) =>
+          i === targetIdx ? { ...img, mobileSrc: url } : img
+        ),
+      }));
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Failed to replace mobile image."
+      );
+    } finally {
+      setUploadingImages(false);
+      setReplacingMobileIndex(null);
+      if (replaceMobileImageInputRef.current) {
+        replaceMobileImageInputRef.current.value = "";
+      }
     }
   }
 
@@ -456,6 +514,7 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
                 setConfig((prev) => ({
                   ...prev,
                   videoUrl: DEFAULT_HERO_VIDEO_URL,
+                  mobileVideoUrl: "",
                   videoPoster: DEFAULT_HERO_VIDEO_POSTER,
                   videoEnabled: true,
                   videoPosition: 0,
@@ -537,6 +596,67 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
               <p className="text-gray-500 text-xs mt-1">
                 Supports MP4, WebM, or MOV (up to 50MB), or paste a path/URL directly.
               </p>
+            </div>
+
+            <div className="rounded border border-gray-800 bg-gray-950/40 p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label
+                    htmlFor="hero-mobile-video-url"
+                    className={labelCls + " mb-0"}
+                  >
+                    Mobile Video URL or Path (Optional)
+                  </label>
+                  <p className="text-gray-500 text-[11px] mt-0.5">
+                    Shown on phones below 768px. Recommended 4:3 (e.g. 1080×810 or 1080×1080). Leave empty to use the desktop video.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {config.mobileVideoUrl?.trim() && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfig((prev) => ({ ...prev, mobileVideoUrl: "" }))
+                      }
+                      disabled={uploadingMobileVideo}
+                      className="text-xs text-red-400 hover:text-red-300 border border-red-900/60 hover:bg-red-950/40 px-3 py-1 rounded transition-colors disabled:opacity-50"
+                    >
+                      Remove
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => mobileVideoInputRef.current?.click()}
+                    disabled={uploadingMobileVideo}
+                    className="text-xs bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 px-3 py-1 rounded transition-colors disabled:opacity-50"
+                  >
+                    {uploadingMobileVideo
+                      ? mobileVideoUploadProgress !== null && mobileVideoUploadProgress > 0
+                        ? `Uploading (${mobileVideoUploadProgress}%)...`
+                        : "Uploading video..."
+                      : "Upload Mobile Video"}
+                  </button>
+                </div>
+              </div>
+              <input
+                id="hero-mobile-video-url"
+                className={inputCls}
+                value={config.mobileVideoUrl ?? ""}
+                onChange={(e) =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    mobileVideoUrl: e.target.value,
+                  }))
+                }
+                placeholder="/videos/mobile-hero.mp4 or https://..."
+              />
+              <input
+                ref={mobileVideoInputRef}
+                type="file"
+                accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"
+                className="hidden"
+                onChange={(e) => handleMobileVideoFile(e.target.files)}
+              />
             </div>
 
             <div>
@@ -711,6 +831,13 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
           className="hidden"
           onChange={(e) => handleReplaceImageFile(e.target.files)}
         />
+        <input
+          ref={replaceMobileImageInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+          className="hidden"
+          onChange={(e) => handleReplaceMobileImageFile(e.target.files)}
+        />
 
         {/* Optional Add by URL inline panel */}
         {showAddUrl && (
@@ -877,6 +1004,74 @@ export function HeroMediaManager({ initialConfig }: { initialConfig: HeroConfig 
                           }
                           placeholder="Description of the hero image"
                         />
+                      </div>
+                    </div>
+
+                    {/* Optional mobile-specific image */}
+                    <div className="rounded border border-gray-800 bg-gray-900/50 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                          <p className="text-gray-300 text-xs font-semibold uppercase tracking-wider">
+                            Mobile Image (optional)
+                          </p>
+                          <p className="text-gray-500 text-[11px] mt-0.5">
+                            Shown on phones below 768px. Recommended ratio 4:3. Leave empty to use the desktop image.
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReplacingMobileIndex(index);
+                              replaceMobileImageInputRef.current?.click();
+                            }}
+                            disabled={uploadingImages}
+                            className="text-xs bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 px-3 py-1 rounded transition-colors disabled:opacity-50"
+                          >
+                            {uploadingImages && replacingMobileIndex === index
+                              ? "Uploading..."
+                              : image.mobileSrc?.trim()
+                                ? "Replace Mobile Image"
+                                : "Upload Mobile Image"}
+                          </button>
+                          {image.mobileSrc?.trim() && (
+                            <button
+                              type="button"
+                              onClick={() => updateImage(index, "mobileSrc", "")}
+                              className="text-xs text-red-400 hover:text-red-300 border border-red-900/60 hover:bg-red-950/40 px-3 py-1 rounded transition-colors"
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-3 items-start">
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded border border-gray-800 bg-gray-900">
+                          {image.mobileSrc?.trim() ? (
+                            <LoadingImage
+                              src={image.mobileSrc}
+                              alt={`${image.alt || `Hero image ${index + 1}`} (mobile)`}
+                              fill
+                              sizes="160px"
+                              className="object-contain"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center px-3 text-center text-gray-600 text-[11px]">
+                              Using desktop image
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <label className={labelCls}>Mobile Image URL or Path</label>
+                          <input
+                            className={inputCls}
+                            value={image.mobileSrc ?? ""}
+                            onChange={(e) =>
+                              updateImage(index, "mobileSrc", e.target.value)
+                            }
+                            placeholder="/images/mobile-hero.webp or https://..."
+                          />
+                        </div>
                       </div>
                     </div>
 

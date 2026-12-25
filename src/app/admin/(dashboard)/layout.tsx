@@ -47,8 +47,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   );
 
   return (
-    <div className="fixed inset-0 flex overflow-hidden bg-gray-950">
-      <aside className="hidden w-56 flex-shrink-0 flex-col border-r border-gray-800 bg-gray-900 lg:flex">
+    <div className="admin-shell fixed inset-0 flex overflow-hidden bg-gray-950">
+      <aside className="admin-sidebar hidden w-56 flex-shrink-0 flex-col border-r border-gray-800 bg-gray-900 lg:flex">
         <div className="px-5 py-5 border-b border-gray-800">
           <p className="text-white font-semibold text-sm">Bean Leaf Brew</p>
           <p className="text-gray-500 text-xs mt-0.5">Admin Panel</p>
@@ -67,8 +67,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <AdminLogout />
         </div>
       </aside>
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="flex-shrink-0 border-b border-gray-800 bg-gray-900 lg:hidden">
+      <div className="admin-shell-content flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="admin-mobile-header flex-shrink-0 border-b border-gray-800 bg-gray-900 lg:hidden">
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-white">Bean Leaf Brew</p>
