@@ -4,7 +4,9 @@ import Image, { type ImageProps } from "next/image";
 import { useState } from "react";
 
 // Keep image dimensions stable while giving slow images a visible placeholder.
-export function LoadingImage(props: ImageProps) {
+type LoadingImageProps = ImageProps & { showLoadingPlaceholder?: boolean };
+
+export function LoadingImage(props: LoadingImageProps) {
   const key = typeof props.src === "string" ? props.src : JSON.stringify(props.src);
   return <ImageWithLoading key={key} {...props} />;
 }
@@ -20,12 +22,12 @@ function isUnconfiguredExternalUrl(src: ImageProps["src"]): boolean {
   }
 }
 
-function ImageWithLoading({ onLoad, onError, alt, unoptimized, ...props }: ImageProps) {
+function ImageWithLoading({ onLoad, onError, alt, unoptimized, showLoadingPlaceholder = true, ...props }: LoadingImageProps) {
   const [loading, setLoading] = useState(true);
   const shouldUnoptimize = unoptimized ?? isUnconfiguredExternalUrl(props.src);
   return (
     <>
-      {loading && (
+      {loading && showLoadingPlaceholder && (
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 animate-pulse bg-[#d9c9b6]/60 motion-reduce:animate-none" />
       )}
       <Image

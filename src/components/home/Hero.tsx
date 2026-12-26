@@ -176,6 +176,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
                         src={slide.image.src}
                         alt={slide.image.alt}
                         fill
+                        showLoadingPlaceholder={false}
                         preload={slide.imageIndex === 0}
                         sizes="100vw"
                         className="hidden object-cover object-[center_55%] md:block"
@@ -184,6 +185,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
                         src={mobileSrc}
                         alt={slide.image.alt}
                         fill
+                        showLoadingPlaceholder={false}
                         preload={slide.imageIndex === 0}
                         sizes="100vw"
                         className="object-contain md:hidden"
@@ -194,6 +196,7 @@ export function Hero({ config = DEFAULT_HERO_CONFIG }: { config?: HeroConfig }) 
                       src={slide.image.src}
                       alt={slide.image.alt}
                       fill
+                      showLoadingPlaceholder={false}
                       preload={slide.imageIndex === 0}
                       sizes="100vw"
                       className="object-contain md:object-cover md:object-[center_55%]"
