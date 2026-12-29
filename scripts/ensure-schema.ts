@@ -1,6 +1,6 @@
 /**
  * Ensures the live database's schema is fully up to date with every
- * additive migration in scripts/migrations/ (001, 002, 003, 006, 007).
+ * additive migration in scripts/migrations/ (001, 002, 003, 006, 007, 008).
  *
  * This is meant to run automatically as the FIRST step of `npm run build`,
  * so every deploy (local build or Vercel build on merge to main)
@@ -109,6 +109,10 @@ async function main() {
 
   // Migration 007
   await addColumn("products", "coming_soon", "coming_soon INTEGER NOT NULL DEFAULT 0");
+
+  // Migration 008 (admin product sorting and filtered pagination)
+  await ensureIndex("idx_products_created_at", "CREATE INDEX IF NOT EXISTS idx_products_created_at ON products (created_at)");
+  await ensureIndex("idx_products_category_created_at", "CREATE INDEX IF NOT EXISTS idx_products_category_created_at ON products (category, created_at)");
 
   console.log("✅ Schema check complete.");
 }

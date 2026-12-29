@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { db } from "@/db/client";
 import { orders } from "@/db/schema";
-import { sql, gte, lt, and } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { PeriodCharts } from "./PeriodCharts";
 import Link from "next/link";
 
@@ -48,6 +48,47 @@ function ChartsSkeleton() {
   );
 }
 
+async function SummaryMetrics({ now }: { now: Date }) {
+  // AOV and this-month orders (always current, not affected by filter)
+  const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+  const nextMonthStart    = new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString().slice(0, 10);
+
+  const [summary] = await db.select({
+    revenue: sql<number>`coalesce(sum(${orders.total}), 0)`,
+    count: sql<number>`count(*)`,
+    thisMonthCount: sql<number>`count(case when ${orders.createdAt} >= ${currentMonthStart} and ${orders.createdAt} < ${nextMonthStart} then 1 end)`,
+  }).from(orders);
+
+  const totalRevenue    = Number(summary?.revenue ?? 0);
+  const totalOrders     = Number(summary?.count ?? 0);
+  const aov             = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
+  const thisMonthOrders = Number(summary?.thisMonthCount ?? 0);
+  const monthLabel      = now.toLocaleString("default", { month: "short", year: "numeric" });
+
+  return (
+    <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+      <div className="bg-gray-900 border border-gray-800 p-5 rounded">
+        <p className="text-gray-400 text-xs uppercase tracking-wider mb-2">Avg Order Value</p>
+        <p className="text-white text-2xl font-semibold">₹{aov.toLocaleString("en-IN")}</p>
+      </div>
+      <div className="bg-gray-900 border border-gray-800 p-5 rounded">
+        <p className="text-gray-400 text-xs uppercase tracking-wider mb-2">Orders - {monthLabel}</p>
+        <p className="text-white text-2xl font-semibold">{thisMonthOrders}</p>
+      </div>
+    </div>
+  );
+}
+
+function SummarySkeleton() {
+  return (
+    <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+      {[0, 1].map((i) => (
+        <div key={i} className="bg-gray-900 border border-gray-800 p-5 rounded h-24 animate-pulse" />
+      ))}
+    </div>
+  );
+}
+
 export default async function AnalyticsPage({
   searchParams,
 }: {
@@ -56,44 +97,16 @@ export default async function AnalyticsPage({
   const { preset: presetParam } = await searchParams;
   const preset: Preset = (PRESETS.find((p) => p.key === presetParam)?.key) ?? "this-month";
   const now = new Date();
-
   const { start, end, label, groupByDay } = getRange(preset, now);
-
-  // AOV and this-month orders (always current, not affected by filter)
-  const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-  const nextMonthStart    = new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString().slice(0, 10);
-
-  const [allTime, thisMonth] = await Promise.all([
-    db.select({
-      revenue: sql<number>`coalesce(sum(${orders.total}), 0)`,
-      count:   sql<number>`count(*)`,
-    }).from(orders),
-    db.select({ count: sql<number>`count(*)` })
-      .from(orders)
-      .where(and(gte(orders.createdAt, currentMonthStart), lt(orders.createdAt, nextMonthStart))),
-  ]);
-
-  const totalRevenue    = Number(allTime[0]?.revenue ?? 0);
-  const totalOrders     = Number(allTime[0]?.count ?? 0);
-  const aov             = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
-  const thisMonthOrders = Number(thisMonth[0]?.count ?? 0);
-  const monthLabel      = now.toLocaleString("default", { month: "short", year: "numeric" });
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
       <h1 className="text-white text-2xl font-semibold mb-8">Analytics</h1>
 
-      {/* Key metrics - always current */}
-      <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-        <div className="bg-gray-900 border border-gray-800 p-5 rounded">
-          <p className="text-gray-400 text-xs uppercase tracking-wider mb-2">Avg Order Value</p>
-          <p className="text-white text-2xl font-semibold">₹{aov.toLocaleString("en-IN")}</p>
-        </div>
-        <div className="bg-gray-900 border border-gray-800 p-5 rounded">
-          <p className="text-gray-400 text-xs uppercase tracking-wider mb-2">Orders — {monthLabel}</p>
-          <p className="text-white text-2xl font-semibold">{thisMonthOrders}</p>
-        </div>
-      </div>
+      {/* Independent sections can load concurrently instead of waiting for metrics. */}
+      <Suspense fallback={<SummarySkeleton />}>
+        <SummaryMetrics now={now} />
+      </Suspense>
 
       {/* Preset filter */}
       <div className="flex items-center gap-1 mb-6">
@@ -112,7 +125,7 @@ export default async function AnalyticsPage({
         ))}
       </div>
 
-      <Suspense fallback={<ChartsSkeleton />}>
+      <Suspense key={preset} fallback={<ChartsSkeleton />}>
         <PeriodCharts
           periodStart={start}
           periodEnd={end}

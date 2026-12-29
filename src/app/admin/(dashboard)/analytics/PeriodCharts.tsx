@@ -11,14 +11,7 @@ interface Props {
 }
 
 export async function PeriodCharts({ periodStart, periodEnd, periodLabel, groupByDay }: Props) {
-  const [periodData, topProducts, chartRaw] = await Promise.all([
-    db.select({
-      revenue: sql<number>`coalesce(sum(${orders.total}), 0)`,
-      count:   sql<number>`count(*)`,
-    }).from(orders).where(
-      and(gte(orders.createdAt, periodStart), lt(orders.createdAt, periodEnd))
-    ),
-
+  const [topProducts, chartRaw] = await Promise.all([
     db.select({
       productName: sql<string>`oi.product_name`,
       revenue:     sql<number>`coalesce(sum(oi.price * oi.quantity), 0)`,
@@ -47,8 +40,9 @@ export async function PeriodCharts({ periodStart, periodEnd, periodLabel, groupB
           .groupBy(sql`STRFTIME('%Y-%m', ${orders.createdAt})`),
   ]);
 
-  const periodRevenue = Number(periodData[0]?.revenue ?? 0);
-  const periodOrders  = Number(periodData[0]?.count ?? 0);
+  // The grouped chart rows already represent every order in this period.
+  const periodRevenue = chartRaw.reduce((sum, row) => sum + Number(row.revenue), 0);
+  const periodOrders = chartRaw.reduce((sum, row) => sum + Number(row.count), 0);
 
   // Build a full label sequence so empty days/months still render as 0
   // Cap at today so future days/months don't show as empty

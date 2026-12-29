@@ -10,13 +10,13 @@ import { InvoiceSection } from "./InvoiceSection";
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  const [order] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
-  if (!order) notFound();
-
-  const [items, notes] = await Promise.all([
+  // All three lookups depend only on the route ID; run them concurrently.
+  const [[order], items, notes] = await Promise.all([
+    db.select().from(orders).where(eq(orders.id, id)).limit(1),
     db.select().from(orderItems).where(eq(orderItems.orderId, id)),
     db.select().from(orderNotes).where(eq(orderNotes.orderId, id)),
   ]);
+  if (!order) notFound();
 
   return (
     <div className="max-w-3xl p-4 sm:p-6 lg:p-8">

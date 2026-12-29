@@ -126,6 +126,8 @@ export const products = sqliteTable("products", {
   updatedAt: text("updated_at").notNull().default(sql`(datetime('now'))`),
 }, (t) => ({
   categoryIdx: index("idx_products_category").on(t.category),
+  createdAtIdx: index("idx_products_created_at").on(t.createdAt),
+  categoryCreatedAtIdx: index("idx_products_category_created_at").on(t.category, t.createdAt),
   featuredIdx: index("idx_products_featured").on(t.featured),
   visibleCategoryIdx: index("idx_products_visible_category").on(t.visible, t.category),
   visibleFeaturedIdx: index("idx_products_visible_featured").on(t.visible, t.featured),
