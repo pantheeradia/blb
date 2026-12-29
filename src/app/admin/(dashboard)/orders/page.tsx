@@ -73,29 +73,48 @@ async function OrdersList({ params }: { params: OrdersSearchParams }) {
     : undefined;
   const where = and(statusFilter, searchFilter);
 
-  const [rows, [{ count: rawCount }], statusCounts] = await Promise.all([
-    db.select().from(orders)
+  const [rows, statusCounts] = await Promise.all([
+    db.select({
+      id: orders.id,
+      orderNumber: orders.orderNumber,
+      customerName: orders.customerName,
+      customerEmail: orders.customerEmail,
+      total: orders.total,
+      status: orders.status,
+      sourceType: orders.sourceType,
+      utmSource: orders.utmSource,
+      createdAt: orders.createdAt,
+    }).from(orders)
       .where(where)
       .orderBy(desc(orders.createdAt))
       .limit(PAGE_SIZE)
       .offset((page - 1) * PAGE_SIZE),
-    db.select({ count: sql<number>`count(*)` }).from(orders).where(where),
-    db.select({ status: orders.status, count: sql<number>`count(*)` })
+    // Keep tab badges unfiltered, but derive the filtered pagination total
+    // in the same grouped query instead of issuing a separate COUNT.
+    db.select({
+      status: orders.status,
+      count: sql<number>`count(*)`,
+      matchedCount: searchFilter
+        ? sql<number>`count(case when ${searchFilter} then 1 end)`
+        : sql<number>`count(*)`,
+    })
       .from(orders)
       .groupBy(orders.status),
   ]);
 
-  const total = Number(rawCount);
-  const totalPages = Math.ceil(total / PAGE_SIZE);
   const countMap = Object.fromEntries(statusCounts.map((r) => [r.status, Number(r.count)]));
   const totalCount = statusCounts.reduce((s, r) => s + Number(r.count), 0);
+  const total = activeTab === "all"
+    ? statusCounts.reduce((sum, r) => sum + Number(r.matchedCount), 0)
+    : Number(statusCounts.find((r) => r.status === activeTab)?.matchedCount ?? 0);
+  const totalPages = Math.ceil(total / PAGE_SIZE);
   const pendingCount = countMap["pending"] ?? 0;
 
   // baseParams for SearchInput (all except q and page)
-  const baseParamsForSearch = activeTab !== "all" ? `status=${activeTab}` : "";
+  const baseParamsForSearch = `status=${activeTab}`;
   // baseParams for Pagination (all except page)
   const baseParamsForPagination = new URLSearchParams();
-  if (activeTab !== "all") baseParamsForPagination.set("status", activeTab);
+  baseParamsForPagination.set("status", activeTab);
   if (search) baseParamsForPagination.set("q", search);
 
   return (
@@ -109,12 +128,12 @@ async function OrdersList({ params }: { params: OrdersSearchParams }) {
             pathname="/admin/orders"
             baseParams={baseParamsForSearch}
           />
-          <Link
-            href="/api/admin/orders/export"
+          <a
+            href="/api/admin/orders/export" download
             className="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-1.5 rounded border border-gray-700 transition-colors whitespace-nowrap"
           >
             Export CSV
-          </Link>
+          </a>
         </div>
       </div>
 
@@ -164,7 +183,7 @@ async function OrdersList({ params }: { params: OrdersSearchParams }) {
             {total} result{total !== 1 ? "s" : ""} for &ldquo;{search}&rdquo;
           </span>
           <Link
-            href={`/admin/orders${activeTab !== "all" ? `?status=${activeTab}` : ""}`}
+            href={`/admin/orders?status=${activeTab}`}
             className="text-amber-500 hover:text-amber-400 text-xs transition-colors"
           >
             Clear
@@ -205,22 +224,22 @@ async function OrdersList({ params }: { params: OrdersSearchParams }) {
                 return (
                   <tr key={order.id} className="border-b border-gray-800 last:border-0 hover:bg-gray-800/40 cursor-pointer">
                     <td className={cell}>
-                      <Link href={href} className={`${inner} text-amber-400 font-mono text-xs`}>
+                      <Link href={href} prefetch={false} className={`${inner} text-amber-400 font-mono text-xs`}>
                         {order.orderNumber ?? `#${order.id.slice(-8).toUpperCase()}`}
                       </Link>
                     </td>
                     <td className={cell}>
-                      <Link href={href} className={`${inner} text-gray-200`}>{order.customerName}</Link>
+                      <Link href={href} prefetch={false} className={`${inner} text-gray-200`}>{order.customerName}</Link>
                     </td>
                     <td className={cell}>
-                      <Link href={href} className={`${inner} text-gray-400 text-xs`}>{order.customerEmail}</Link>
+                      <Link href={href} prefetch={false} className={`${inner} text-gray-400 text-xs`}>{order.customerEmail}</Link>
                     </td>
                     <td className={cell}>
-                      <Link href={href} className={`${inner} text-gray-200`}>₹{order.total.toLocaleString("en-IN")}</Link>
+                      <Link href={href} prefetch={false} className={`${inner} text-gray-200`}>₹{order.total.toLocaleString("en-IN")}</Link>
                     </td>
                     {activeTab === "all" && (
                       <td className={cell}>
-                        <Link href={href} className={inner}>
+                        <Link href={href} prefetch={false} className={inner}>
                           <span className={`text-xs px-2 py-0.5 rounded font-medium capitalize ${statusColor[order.status] ?? "bg-gray-800 text-gray-300"}`}>
                             {order.status}
                           </span>
@@ -228,17 +247,17 @@ async function OrdersList({ params }: { params: OrdersSearchParams }) {
                       </td>
                     )}
                     <td className={cell}>
-                      <Link href={href} className={`${inner} text-gray-400 text-xs`}>
+                      <Link href={href} prefetch={false} className={`${inner} text-gray-400 text-xs`}>
                         {formatOrigin(order.sourceType ?? null, order.utmSource ?? null) || (
                           <span className="text-gray-700">-</span>
                         )}
                       </Link>
                     </td>
                     <td className={cell}>
-                      <Link href={href} className={`${inner} text-gray-400 text-xs`}>{order.createdAt.slice(0, 10)}</Link>
+                      <Link href={href} prefetch={false} className={`${inner} text-gray-400 text-xs`}>{order.createdAt.slice(0, 10)}</Link>
                     </td>
                     <td className={cell}>
-                      <Link href={href} className={`${inner} text-gray-400 text-xs hover:text-white transition-colors justify-end`}>
+                      <Link href={href} prefetch={false} className={`${inner} text-gray-400 text-xs hover:text-white transition-colors justify-end`}>
                         View →
                       </Link>
                     </td>

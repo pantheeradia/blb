@@ -106,6 +106,8 @@ CREATE TABLE IF NOT EXISTS products (
 );
 
 CREATE INDEX IF NOT EXISTS idx_products_category ON products (category);
+CREATE INDEX IF NOT EXISTS idx_products_created_at ON products (created_at);
+CREATE INDEX IF NOT EXISTS idx_products_category_created_at ON products (category, created_at);
 CREATE INDEX IF NOT EXISTS idx_products_featured ON products (featured);
 CREATE INDEX IF NOT EXISTS idx_products_visible_category ON products (visible, category);
 CREATE INDEX IF NOT EXISTS idx_products_visible_featured ON products (visible, featured);

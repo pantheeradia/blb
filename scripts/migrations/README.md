@@ -42,11 +42,12 @@ turso db shell <db-name> < scripts/migrations/001-add-product-visible.sql
 | 005 | `005-seed-instant-premix-products.sql` | Seed 13 Instant Premix product variants (uses INSERT OR REPLACE for idempotency) |
 | 006 | `006-add-query-indexes.sql` | Add composite indexes for common order/product filters and pending-order cleanup |
 | 007 | `007-add-product-coming-soon.sql` | Add `coming_soon` column to `products` (locked/translucent preview before a product is purchasable) |
+| 008 | `008-add-admin-product-list-indexes.sql` | Add indexes for newest-first product lists and category-filtered pagination |
 
 ## Automatic schema sync on every build
 
 `scripts/ensure-schema.ts` bundles every additive migration above (001, 002,
-003, 006, 007 — everything except the one-time data seed, 005) into a single
+003, 006, 007, 008 - everything except the one-time data seed, 005) into a single
 idempotent script, and `npm run build` now runs it automatically before
 `next build`. This means every deploy (local build, or Vercel building a
 merge to `main`) self-heals the schema against whichever DB that build's

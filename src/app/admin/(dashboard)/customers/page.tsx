@@ -38,7 +38,18 @@ async function CustomersList({ params }: { params: CustomersSearchParams }) {
     : undefined;
 
   const [rows, [{ count: rawTotal }]] = await Promise.all([
-    db.select()
+    db.select({
+      id: customers.id,
+      name: customers.name,
+      email: customers.email,
+      phone: customers.phone,
+      city: customers.city,
+      state: customers.state,
+      orderCount: customers.orderCount,
+      totalSpend: customers.totalSpend,
+      lastOrderAt: customers.lastOrderAt,
+      createdAt: customers.createdAt,
+    })
       .from(customers)
       .where(searchFilter)
       .orderBy(desc(customers.lastOrderAt))

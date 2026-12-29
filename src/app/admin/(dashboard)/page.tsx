@@ -11,25 +11,29 @@ export default async function AdminDashboard() {
   const start1m = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate()).toISOString();
   const start3m = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate()).toISOString();
 
-  const [allOrders, statusStats, periodCurrent, period1m, period3m] = await Promise.all([
-    db.select().from(orders).orderBy(sql`${orders.createdAt} desc`).limit(5),
+  const [allOrders, statusStats, [periodStats]] = await Promise.all([
+    db.select({
+      id: orders.id,
+      orderNumber: orders.orderNumber,
+      customerName: orders.customerName,
+      total: orders.total,
+      status: orders.status,
+      createdAt: orders.createdAt,
+    }).from(orders).orderBy(sql`${orders.createdAt} desc`).limit(5),
     db.select({
       status: orders.status,
       count: sql<number>`count(*)`,
       total: sql<number>`coalesce(sum(${orders.total}), 0)`,
     }).from(orders).groupBy(orders.status),
+    // Calculate all three periods in one indexed range scan.
     db.select({
-      revenue: sql<number>`coalesce(sum(${orders.total}), 0)`,
-      orders: sql<number>`count(*)`,
-    }).from(orders).where(gte(orders.createdAt, startCurrent)),
-    db.select({
-      revenue: sql<number>`coalesce(sum(${orders.total}), 0)`,
-      orders: sql<number>`count(*)`,
-    }).from(orders).where(gte(orders.createdAt, start1m)),
-    db.select({
-      revenue: sql<number>`coalesce(sum(${orders.total}), 0)`,
-      orders: sql<number>`count(*)`,
-    }).from(orders).where(gte(orders.createdAt, start3m)),
+      currentRevenue: sql<number>`coalesce(sum(case when ${orders.createdAt} >= ${startCurrent} then ${orders.total} end), 0)`,
+      currentOrders: sql<number>`count(case when ${orders.createdAt} >= ${startCurrent} then 1 end)`,
+      oneMonthRevenue: sql<number>`coalesce(sum(case when ${orders.createdAt} >= ${start1m} then ${orders.total} end), 0)`,
+      oneMonthOrders: sql<number>`count(case when ${orders.createdAt} >= ${start1m} then 1 end)`,
+      threeMonthRevenue: sql<number>`coalesce(sum(case when ${orders.createdAt} >= ${start3m} then ${orders.total} end), 0)`,
+      threeMonthOrders: sql<number>`count(case when ${orders.createdAt} >= ${start3m} then 1 end)`,
+    }).from(orders).where(gte(orders.createdAt, [startCurrent, start1m, start3m].sort()[0])),
   ]);
 
   const byStatus = Object.fromEntries(
@@ -37,9 +41,9 @@ export default async function AdminDashboard() {
   );
 
   const periodData = {
-    "current": { revenue: Number(periodCurrent[0]?.revenue ?? 0), orders: Number(periodCurrent[0]?.orders ?? 0) },
-    "1m": { revenue: Number(period1m[0]?.revenue ?? 0), orders: Number(period1m[0]?.orders ?? 0) },
-    "3m": { revenue: Number(period3m[0]?.revenue ?? 0), orders: Number(period3m[0]?.orders ?? 0) },
+    "current": { revenue: Number(periodStats?.currentRevenue ?? 0), orders: Number(periodStats?.currentOrders ?? 0) },
+    "1m": { revenue: Number(periodStats?.oneMonthRevenue ?? 0), orders: Number(periodStats?.oneMonthOrders ?? 0) },
+    "3m": { revenue: Number(periodStats?.threeMonthRevenue ?? 0), orders: Number(periodStats?.threeMonthOrders ?? 0) },
   };
 
 
@@ -98,25 +102,25 @@ export default async function AdminDashboard() {
                 return (
                   <tr key={order.id} className="border-b border-gray-800 hover:bg-gray-800/40 cursor-pointer">
                     <td className={cell}>
-                      <Link href={href} className={`${inner} text-amber-400 font-mono text-xs`}>
+                      <Link href={href} prefetch={false} className={`${inner} text-amber-400 font-mono text-xs`}>
                         {order.orderNumber ?? `#${order.id.slice(-8).toUpperCase()}`}
                       </Link>
                     </td>
                     <td className={cell}>
-                      <Link href={href} className={`${inner} text-gray-200`}>{order.customerName}</Link>
+                      <Link href={href} prefetch={false} className={`${inner} text-gray-200`}>{order.customerName}</Link>
                     </td>
                     <td className={cell}>
-                      <Link href={href} className={`${inner} text-gray-200`}>₹{order.total.toLocaleString("en-IN")}</Link>
+                      <Link href={href} prefetch={false} className={`${inner} text-gray-200`}>₹{order.total.toLocaleString("en-IN")}</Link>
                     </td>
                     <td className={cell}>
-                      <Link href={href} className={inner}>
+                      <Link href={href} prefetch={false} className={inner}>
                         <span className={`text-xs px-2 py-0.5 rounded font-medium capitalize ${statusColor[order.status] ?? "bg-gray-800 text-gray-300"}`}>
                           {order.status}
                         </span>
                       </Link>
                     </td>
                     <td className={cell}>
-                      <Link href={href} className={`${inner} text-gray-400 text-xs`}>{order.createdAt.slice(0, 10)}</Link>
+                      <Link href={href} prefetch={false} className={`${inner} text-gray-400 text-xs`}>{order.createdAt.slice(0, 10)}</Link>
                     </td>
                   </tr>
                 );

@@ -62,26 +62,27 @@ async function ProductsList({ params }: { params: ProductsSearchParams }) {
   const listFilter = and(stockFilter, searchFilter, categoryFilter);
   const countFilter = and(stockFilter, searchFilter);
 
-  const [rows, [{ count: rawTotal }], categoryCounts] = await Promise.all([
+  const [rows, categoryCounts] = await Promise.all([
     db.select()
       .from(products)
       .where(listFilter)
       .orderBy(desc(products.createdAt))
       .limit(PAGE_SIZE)
       .offset((page - 1) * PAGE_SIZE),
-    db.select({ count: sql<number>`count(*)` }).from(products).where(listFilter),
     db.select({ category: products.category, count: sql<number>`count(*)` })
       .from(products)
       .where(countFilter)
       .groupBy(products.category),
   ]);
 
-  const total = Number(rawTotal);
-  const totalPages = Math.ceil(total / PAGE_SIZE);
   const categoryCount = Object.fromEntries(
     categoryCounts.map((row) => [row.category, Number(row.count)])
   ) as Record<string, number>;
   const totalProductCount = categoryCounts.reduce((sum, row) => sum + Number(row.count), 0);
+  // Group counts already include stock and search filters, so they also
+  // provide the exact pagination total for the selected category.
+  const total = activeCategory === "all" ? totalProductCount : (categoryCount[activeCategory] ?? 0);
+  const totalPages = Math.ceil(total / PAGE_SIZE);
 
   // baseParams for SearchInput (preserves category + stock, not q or page)
   const baseParamsForSearch = new URLSearchParams();
@@ -160,7 +161,7 @@ async function ProductsList({ params }: { params: ProductsSearchParams }) {
       {search && (
         <div className="flex items-center gap-2 mb-4">
           <span className="text-gray-400 text-xs">
-            {rows.length} result{rows.length !== 1 ? "s" : ""} for &ldquo;{search}&rdquo;
+            {total} result{total !== 1 ? "s" : ""} for &ldquo;{search}&rdquo;
           </span>
           <Link
             href={`/admin/products${activeCategory !== "all" ? `?category=${activeCategory}` : ""}${activeStock !== "all" ? `${activeCategory !== "all" ? "&" : "?"}stock=${activeStock}` : ""}`}
