@@ -7,6 +7,8 @@ import { AddProductButton, EditProductButton, DeleteProductButton, ToggleStockBu
 import { SearchInput } from "../_components/SearchInput";
 import { Pagination } from "../_components/Pagination";
 import { CATEGORIES, getCategoryLabel } from "@/lib/categories";
+import { AdminListSkeleton } from "../_components/AdminListSkeleton";
+import { Suspense } from "react";
 
 const PAGE_SIZE = 25;
 
@@ -18,12 +20,23 @@ const STOCK_OPTIONS = [
 
 type StockKey = (typeof STOCK_OPTIONS)[number]["key"];
 
+type ProductsSearchParams = { q?: string; category?: string; stock?: string; page?: string };
+
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; stock?: string; page?: string }>;
+  searchParams: Promise<ProductsSearchParams>;
 }) {
-  const { q, category: categoryParam, stock: stockParam, page: pageParam } = await searchParams;
+  const params = await searchParams;
+  return (
+    <Suspense key={JSON.stringify([params.category, params.stock, params.page])} fallback={<AdminListSkeleton title="products" />}>
+      <ProductsList params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductsList({ params }: { params: ProductsSearchParams }) {
+  const { q, category: categoryParam, stock: stockParam, page: pageParam } = params;
 
   const CATEGORY_TABS = [
     { key: "all", label: "All" },

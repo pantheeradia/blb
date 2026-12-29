@@ -3,15 +3,28 @@ import { customers } from "@/db/schema";
 import { desc, or, like, sql } from "drizzle-orm";
 import { SearchInput } from "../_components/SearchInput";
 import { Pagination } from "../_components/Pagination";
+import { AdminListSkeleton } from "../_components/AdminListSkeleton";
+import { Suspense } from "react";
 
 const PAGE_SIZE = 25;
+
+type CustomersSearchParams = { q?: string; page?: string };
 
 export default async function CustomersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string }>;
+  searchParams: Promise<CustomersSearchParams>;
 }) {
-  const { q, page: pageParam } = await searchParams;
+  const params = await searchParams;
+  return (
+    <Suspense key={params.page ?? "1"} fallback={<AdminListSkeleton title="customers" />}>
+      <CustomersList params={params} />
+    </Suspense>
+  );
+}
+
+async function CustomersList({ params }: { params: CustomersSearchParams }) {
+  const { q, page: pageParam } = params;
   const search = q?.trim() || undefined;
   const page = Math.max(1, parseInt(pageParam ?? "1", 10) || 1);
 
