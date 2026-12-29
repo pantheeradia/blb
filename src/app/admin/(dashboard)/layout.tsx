@@ -3,22 +3,35 @@ import { AdminLogout } from "./AdminLogout";
 import { db } from "@/db/client";
 import { orders } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
+import { cache, Suspense } from "react";
 
 // Admin dashboard must always reflect the latest DB state (orders, coupons, etc.).
 // Without this, these pages are prerendered/cached and show stale data after edits.
 export const dynamic = "force-dynamic";
 
-export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+const getPendingCount = cache(async () => {
   const [{ count }] = await db
     .select({ count: sql<number>`count(*)` })
     .from(orders)
     .where(eq(orders.status, "pending"));
-  const pendingCount = Number(count);
+  return Number(count);
+});
 
+async function PendingOrdersBadge() {
+  const pendingCount = await getPendingCount();
+  if (pendingCount <= 0) return null;
+  return (
+    <span className="min-w-[18px] rounded-full bg-red-600 px-1.5 py-0.5 text-center text-xs font-bold leading-none text-white">
+      {pendingCount}
+    </span>
+  );
+}
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const navItems = [
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/analytics", label: "Analytics" },
-    { href: "/admin/orders", label: "Orders", badge: pendingCount > 0 ? pendingCount : null },
+    { href: "/admin/orders", label: "Orders" },
     { href: "/admin/products", label: "Products" },
     { href: "/admin/customers", label: "Customers" },
     { href: "/admin/coupons", label: "Coupons" },
@@ -36,10 +49,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
           className="flex min-h-11 shrink-0 items-center justify-between gap-3 rounded px-3 py-2 text-sm text-gray-300 transition-colors hover:bg-gray-800 hover:text-white"
         >
           <span>{item.label}</span>
-          {"badge" in item && item.badge ? (
-            <span className="min-w-[18px] rounded-full bg-red-600 px-1.5 py-0.5 text-center text-xs font-bold leading-none text-white">
-              {item.badge}
-            </span>
+          {item.href === "/admin/orders" ? (
+            <Suspense fallback={<span aria-label="Loading pending order count" className="h-4 w-5 rounded-full bg-gray-700 motion-safe:animate-pulse" />}>
+              <PendingOrdersBadge />
+            </Suspense>
           ) : null}
         </Link>
       ))}

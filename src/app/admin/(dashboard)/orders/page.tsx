@@ -4,6 +4,8 @@ import { sql, eq, and, or, like, desc } from "drizzle-orm";
 import Link from "next/link";
 import { SearchInput } from "../_components/SearchInput";
 import { Pagination } from "../_components/Pagination";
+import { AdminListSkeleton } from "../_components/AdminListSkeleton";
+import { Suspense } from "react";
 
 const PAGE_SIZE = 25;
 
@@ -37,12 +39,23 @@ const statusColor: Record<string, string> = {
   pending:    "bg-gray-800 text-gray-300",
 };
 
+type OrdersSearchParams = { status?: string; q?: string; page?: string };
+
 export default async function OrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; q?: string; page?: string }>;
+  searchParams: Promise<OrdersSearchParams>;
 }) {
-  const { status: statusParam, q, page: pageParam } = await searchParams;
+  const params = await searchParams;
+  return (
+    <Suspense key={JSON.stringify([params.status, params.page])} fallback={<AdminListSkeleton title="orders" />}>
+      <OrdersList params={params} />
+    </Suspense>
+  );
+}
+
+async function OrdersList({ params }: { params: OrdersSearchParams }) {
+  const { status: statusParam, q, page: pageParam } = params;
 
   const activeTab: StatusKey =
     STATUS_TABS.find((t) => t.key === statusParam)?.key ?? "pending";
